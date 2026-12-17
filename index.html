@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JUST Online Examination System - NUR 221</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --just-navy: #002D62;
+      --just-royal: #004A99;
+      --just-royal-light: #EBF3FA;
+      --just-slate: #475569;
+      --just-border: #CBD5E1;
+      --just-amber: #D97706;
+      --just-amber-bg: #FEF3C7;
+      --just-green: #15803D;
+      --just-red: #B91C1C;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0F172A;
+      color: #0F172A;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .arabic-text {
+      font-family: 'Cairo', 'Inter', sans-serif;
+      direction: rtl;
+      text-align: right;
+    }
+
+    /* Crisp 16:9 horizontal exam frame */
+    .exam-frame {
+      width: 100%;
+      max-width: 1440px;
+      aspect-ratio: 16 / 9;
+      min-height: 620px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      border: 1px solid #1E293B;
+    }
+
+    @media (max-width: 1024px) {
+      .exam-frame {
+        aspect-ratio: auto;
+        min-height: 92vh;
+      }
+    }
+
+    /* Mandatory exact 16px font size for question text and options */
+    .exam-q-text,
+    .exam-opt-text {
+      font-size: 16px !important;
+      line-height: 1.55 !important;
+    }
+
+    /* Custom Scrollbars */
+    .custom-scroll::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #94A3B8;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #64748B;
+    }
+
+    /* Option Card Styles */
+    .option-card {
+      transition: all 0.14s ease;
+    }
+    .option-card:hover {
+      border-color: var(--just-royal);
+      background-color: #F8FAFC;
+    }
+    .option-card.selected {
+      border-color: var(--just-royal);
+      background-color: var(--just-royal-light);
+      box-shadow: 0 0 0 2px rgba(0, 74, 153, 0.18);
+    }
+
+    /* Navigator Button States */
+    .nav-btn {
+      position: relative;
+      transition: all 0.12s ease;
+    }
+    .nav-btn.unanswered {
+      background: #FFFFFF;
+      color: #334155;
+      border: 1px solid #CBD5E1;
+    }
+    .nav-btn.unanswered:hover {
+      background: #F1F5F9;
+      border-color: #64748B;
+    }
+    .nav-btn.answered {
+      background: #004A99;
+      color: #FFFFFF;
+      border: 1px solid #003570;
+    }
+    .nav-btn.answered:hover {
+      background: #003B7A;
+    }
+    .nav-btn.current {
+      outline: 3px solid #0F172A;
+      outline-offset: 1px;
+      z-index: 2;
+      font-weight: 800;
+    }
+    .nav-btn .flag-dot {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #F59E0B;
+      border: 2px solid #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+    .nav-btn.flagged-unanswered {
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1.5px solid #D97706;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Main 16:9 Exam Shell -->
+  <div id="app" class="exam-frame">
+
+    <!-- ==================== 1. LOGIN / ENTRY SCREEN (NO INSTRUCTIONS) ==================== -->
+    <section id="login-screen" class="flex-1 flex flex-col bg-slate-50">
+      <!-- JUST Branded Header -->
+      <header class="bg-[#002D62] text-white px-8 py-5 flex items-center justify-between border-b-4 border-[#004A99]">
+        <div class="flex items-center gap-4">
+          <!-- Inline SVG Emblem -->
+          <div class="w-12 h-12 rounded-xl bg-white/10 border border-white/25 flex items-center justify-center shrink-0">
+            <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10L12 5 2 10l10 5 10-5z"/>
+              <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg md:text-xl font-bold tracking-tight leading-tight">Jordan University of Science and Technology - Online Examination System</h1>
+            <p class="text-xs md:text-sm text-blue-200 font-medium mt-0.5">Faculty of Nursing &bull; Course: NUR 221</p>
+          </div>
+        </div>
+        <div class="hidden sm:flex items-center gap-2 bg-white/10 px-4 py-2 rounded-lg border border-white/20">
+          <span class="text-xs font-semibold uppercase tracking-wider text-blue-100">Course</span>
+          <span class="text-sm font-bold text-white">NUR 221</span>
+        </div>
+      </header>
+
+      <!-- Centered Login Card -->
+      <div class="flex-1 flex items-center justify-center p-6">
+        <div class="w-full max-w-md bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+          <div class="bg-[#004A99] px-6 py-4 text-white">
+            <h2 class="text-lg font-bold">Student Sign In</h2>
+            <p class="text-xs text-blue-100 mt-0.5">NUR 221 Examination Portal</p>
+          </div>
+          <form id="login-form" class="p-6 space-y-5" novalidate>
+            <div>
+              <label for="student-name" class="block text-sm font-semibold text-slate-700 mb-1.5">Student Name</label>
+              <input
+                type="text"
+                id="student-name"
+                autocomplete="off"
+                placeholder="Enter full name"
+                class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#004A99] focus:border-[#004A99] transition"
+              />
+            </div>
+
+            <div>
+              <label for="university-id" class="block text-sm font-semibold text-slate-700 mb-1.5">University ID</label>
+              <input
+                type="text"
+                id="university-id"
+                autocomplete="off"
+                placeholder="Enter university ID"
+                class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#004A99] focus:border-[#004A99] transition"
+              />
+            </div>
+
+            <div id="login-error" class="hidden text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg px-3.5 py-2.5">
+              Please enter both Student Name and University ID.
+            </div>
+
+            <button
+              type="submit"
+              id="start-exam-btn"
+              class="w-full py-3 rounded-lg bg-[#002D62] hover:bg-[#004A99] text-white font-bold text-sm tracking-wide shadow-sm transition cursor-pointer"
+            >
+              Start Exam
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <footer class="bg-white border-t border-slate-200 px-8 py-2.5 text-center text-xs text-slate-500">
+        Jordan University of Science and Technology &bull; NUR 221
+      </footer>
+    </section>
+
+    <!-- ==================== 2. ACTIVE EXAM SCREEN (16:9 HORIZONTAL) ==================== -->
+    <section id="exam-screen" class="hidden flex-1 flex flex-col h-full overflow-hidden">
+      <!-- Top Header Bar -->
+      <header class="bg-[#002D62] text-white px-5 py-3 flex items-center justify-between gap-4 border-b-4 border-[#004A99] shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-lg bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 10L12 5 2 10l10 5 10-5z"/>
+              <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sm md:text-base truncate">JUST Online Examination System</span>
+              <span class="hidden sm:inline-block text-xs font-bold bg-[#004A99] px-2 py-0.5 rounded border border-blue-400/30">NUR 221</span>
+            </div>
+            <div class="text-xs text-blue-200 truncate">
+              <span id="hdr-student-name" class="font-semibold text-white"></span>
+              <span class="mx-1.5">&bull;</span>
+              <span>ID: <span id="hdr-student-id" class="font-semibold text-white"></span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Countdown Timer (45:00) -->
+        <div id="timer-box" class="flex items-center gap-2.5 bg-white text-[#002D62] px-4 py-1.5 rounded-lg border-2 border-blue-200 shadow-sm shrink-0 transition-colors">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9"/>
+            <polyline points="12 7 12 12 15 15"/>
+          </svg>
+          <div class="leading-none">
+            <div class="text-[10px] font-bold uppercase tracking-wider opacity-75">Time Remaining</div>
+            <div id="timer-display" class="text-lg font-extrabold tabular-nums">45:00</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Split Workspace: Left ~75% Content, Right ~25% Question Navigator -->
+      <div class="flex-1 flex flex-col lg:flex-row overflow-hidden bg-slate-50">
+        
+        <!-- LEFT AREA (~75%): Question & Options + Bottom Bar -->
+        <main class="w-full lg:w-[75%] flex flex-col overflow-hidden bg-white border-r border-slate-200">
+          <!-- Question Meta Header -->
+          <div class="px-6 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-3">
+              <span id="q-counter" class="text-sm font-bold text-[#002D62]">Question 1 of 36</span>
+              <span id="q-unit-tag" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-[#004A99] border border-blue-200"></span>
+              <span id="q-diff-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full border"></span>
+            </div>
+            <div id="q-flag-indicator" class="hidden items-center gap-1.5 text-xs font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2.5 py-1 rounded-full">
+              <svg class="w-3.5 h-3.5 fill-amber-600" viewBox="0 0 24 24"><path d="M5 3v18M5 4h11l-2 4 2 4H5"/></svg>
+              Flagged for Review
+            </div>
+          </div>
+
+          <!-- Scrollable Question & Choices -->
+          <div class="flex-1 overflow-y-auto custom-scroll p-6 md:p-7">
+            <div class="max-w-4xl">
+              <p id="q-text" class="exam-q-text font-semibold text-slate-900 mb-6"></p>
+              <div id="options-container" class="space-y-3"></div>
+            </div>
+          </div>
+
+          <!-- Bottom Navigation Bar -->
+          <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                id="prev-btn"
+                class="px-4 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+              >
+                &larr; Previous
+              </button>
+              <button
+                type="button"
+                id="next-btn"
+                class="px-4 py-2 rounded-lg bg-[#004A99] hover:bg-[#002D62] text-white font-semibold text-sm transition cursor-pointer"
+              >
+                Next &rarr;
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                id="flag-btn"
+                class="px-4 py-2 rounded-lg border font-semibold text-sm flex items-center gap-1.5 transition cursor-pointer bg-white border-amber-400 text-amber-800 hover:bg-amber-50"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+                  <line x1="4" y1="22" x2="4" y2="15"/>
+                </svg>
+                <span id="flag-btn-label">Flag Question</span>
+              </button>
+              <button
+                type="button"
+                id="finish-btn"
+                class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-sm transition cursor-pointer"
+              >
+                Finish &amp; Submit Exam
+              </button>
+            </div>
+          </div>
+        </main>
+
+        <!-- RIGHT SIDEBAR (~25%): Question Navigator -->
+        <aside class="w-full lg:w-[25%] bg-slate-50 flex flex-col overflow-hidden shrink-0">
+          <div class="px-4 py-3 bg-white border-b border-slate-200 shrink-0">
+            <h3 class="text-sm font-bold text-[#002D62] uppercase tracking-wide">Question Navigator</h3>
+            <div class="flex items-center justify-between text-xs text-slate-600 mt-1">
+              <span>Answered: <strong id="nav-answered-count" class="text-[#004A99]">0</strong>/36</span>
+              <span>Flagged: <strong id="nav-flagged-count" class="text-amber-700">0</strong></span>
+            </div>
+          </div>
+
+          <!-- 6x6 Grid -->
+          <div class="flex-1 overflow-y-auto custom-scroll p-4">
+            <div id="navigator-grid" class="grid grid-cols-6 gap-2"></div>
+          </div>
+
+          <!-- Legend -->
+          <div class="px-4 py-3 bg-white border-t border-slate-200 grid grid-cols-2 gap-2 text-xs text-slate-700 shrink-0">
+            <div class="flex items-center gap-2">
+              <span class="w-4 h-4 rounded bg-white border border-slate-300 inline-block"></span>
+              <span>Unanswered</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-4 h-4 rounded bg-[#004A99] border border-[#003570] inline-block"></span>
+              <span>Answered</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-4 h-4 rounded bg-amber-100 border border-amber-500 relative inline-block">
+                <span class="w-2 h-2 rounded-full bg-amber-500 absolute -top-0.5 -right-0.5 border border-white"></span>
+              </span>
+              <span>Flagged</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-4 h-4 rounded bg-white border-2 border-slate-900 inline-block"></span>
+              <span>Current</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 3. RESULTS & FEEDBACK SCREEN ==================== -->
+    <section id="results-screen" class="hidden flex-1 flex flex-col h-full overflow-hidden bg-slate-50">
+      <header class="bg-[#002D62] text-white px-6 py-4 flex flex-wrap items-center justify-between gap-4 border-b-4 border-[#004A99] shrink-0">
+        <div>
+          <h1 class="text-lg font-bold">Exam Results &amp; Clinical Feedback</h1>
+          <p class="text-xs text-blue-200 mt-0.5">
+            Jordan University of Science and Technology &bull; Course: NUR 221
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="toggle-lang-btn"
+            class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs md:text-sm shadow-sm transition cursor-pointer"
+          >
+            Translate Feedback to Arabic
+          </button>
+          <button
+            type="button"
+            id="retake-btn"
+            class="px-4 py-2 rounded-lg bg-white hover:bg-blue-50 text-[#002D62] font-bold text-xs md:text-sm shadow-sm transition cursor-pointer"
+          >
+            Retake New Exam (Random 36 Questions)
+          </button>
+        </div>
+      </header>
+
+      <div class="flex-1 overflow-y-auto custom-scroll p-6 space-y-6">
+        <!-- Summary Metrics -->
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-semibold text-slate-500 uppercase">Student Name</div>
+            <div id="res-name" class="text-sm font-bold text-slate-900 mt-1 truncate"></div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-semibold text-slate-500 uppercase">University ID</div>
+            <div id="res-id" class="text-sm font-bold text-slate-900 mt-1"></div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-semibold text-slate-500 uppercase">Time Taken</div>
+            <div id="res-time" class="text-base font-bold text-slate-900 mt-1 tabular-nums"></div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-semibold text-slate-500 uppercase">Total Correct</div>
+            <div id="res-correct" class="text-base font-extrabold text-emerald-700 mt-1"></div>
+          </div>
+          <div class="bg-[#002D62] p-4 rounded-xl text-white shadow-sm col-span-2 lg:col-span-1">
+            <div class="text-xs font-semibold text-blue-200 uppercase">Final Score</div>
+            <div id="res-score" class="text-xl font-extrabold mt-0.5 tabular-nums"></div>
+          </div>
+        </div>
+
+        <!-- Question-by-Question Review -->
+        <div class="space-y-4">
+          <h2 class="text-base font-bold text-[#002D62] border-b border-slate-300 pb-2">Question-by-Question Breakdown (1 to 36)</h2>
+          <div id="review-list" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Custom Submit Confirmation Modal (No native alert/confirm) -->
+  <div id="submit-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-[#002D62] px-6 py-4 text-white">
+        <h3 class="text-base font-bold">Submit Examination</h3>
+      </div>
+      <div class="p-6 space-y-3 text-sm text-slate-700">
+        <p id="modal-summary" class="font-medium"></p>
+        <p class="text-slate-500">Are you sure you want to finish and submit your exam now?</p>
+      </div>
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-3">
+        <button type="button" id="modal-cancel-btn" class="px-4 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-100 cursor-pointer">
+          Return to Exam
+        </button>
+        <button type="button" id="modal-confirm-btn" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm cursor-pointer">
+          Confirm Submit
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // UNIT NAMES MAPPING
+    // =========================================================================
+    const UNIT_NAMES = {
+      1: "Coronary syndromes",
+      2: "Heart failure",
+      3: "Arterial disorders",
+      4: "Venous disorders",
+      5: "Hypertension",
+      6: "Respiratory infections"
+    };
+
+    // =========================================================================
+    // COMPLETE 180-QUESTION BANK (NUR 221) - EXACT TEXT, OPTIONS & ANSWERS
+    // Format: [id, unit, diff ('Easy'|'Moderate'|'Difficult'), text, [A,B,C,D], answerIdx (0..3), fbEn, fbAr]
+    // =========================================================================
+    const RAW_BANK = [
+      // ---------------- UNIT 1: CORONARY SYNDROMES (Q001–Q030) ----------------
+      ["Q001",1,"Easy","A ruptured coronary plaque is found beneath a fresh clot in a patient whose chest discomfort has persisted at rest. Which vessel supplies the affected muscle?",["Pulmonary artery","Pulmonary vein","Superior vena cava","Coronary artery"],3,"The coronary arteries supply oxygenated blood directly to the myocardium.","تغذي الشرايين التاجية عضلة القلب بالدم المؤكسج مباشرة."],
+      ["Q002",1,"Moderate","A ruptured coronary plaque is found beneath a fresh clot in a patient whose chest discomfort has persisted at rest. Which event most directly reduces oxygen delivery here?",["Luminal obstruction","Increased venous return","Enhanced coronary perfusion","Ventricular relaxation"],0,"A fresh clot over a ruptured plaque causes luminal obstruction, blocking blood and oxygen flow.","تؤدي الخثرة الحديثة فوق اللويحة المتمزقة إلى انسداد لمعة الشريان، مما يمنع تدفق الدم والأكسجين."],
+      ["Q003",1,"Difficult","A ruptured coronary plaque is found beneath a fresh clot in a patient whose chest discomfort has persisted at rest. Why can a delay in restoring blood flow permanently change the outcome?",["Chronic afterload causes ventricular hypertrophy","Prolonged ischemia leads to necrosis","Reduced venous return causes transient syncope","Delayed filling produces isolated diastolic dysfunction"],1,"Prolonged myocardial ischemia causes irreversible cell death (necrosis/infarction).","يؤدي نقص التروية المطول في عضلة القلب إلى موت الخلايا بشكل لا رجعة فيه (نخر)."],
+      ["Q004",1,"Easy","A patient reports new central pressure, nausea and breathlessness during admission. Rest has not relieved the pressure. Which symptom is most concerning for acute ischemia?",["Itchy skin","Chronic knee stiffness","Persistent chest pressure","Seasonal nasal congestion"],2,"Persistent chest pressure unrelieved by rest is a classic warning sign of acute myocardial ischemia.","يُعد ضغط الصدر المستمر الذي لا يزول بالراحة علامة تحذيرية كلاسيكية لنقص التروية الحاد."],
+      ["Q005",1,"Moderate","A patient reports new central pressure, nausea and breathlessness during admission. Rest has not relieved the pressure. Which recording should the team obtain promptly to assess the episode?",["Venous duplex scan","Spirogram","Electroencephalogram","Twelve-lead ECG"],3,"A 12-lead ECG should be obtained promptly to detect ST-segment changes, ischemia, or infarction.","يجب إجراء تخطيط قلب كهربائي بـ 12 قطبًا فورًا للكشف عن تغيرات ST أو نقص التروية أو الاحتشاء."],
+      ["Q006",1,"Difficult","A patient reports new central pressure, nausea and breathlessness during admission. Rest has not relieved the pressure. Why should the nurse avoid attributing the symptoms to indigestion alone?",["Symptoms are more predictive of reflux after a meal","Coronary ischemia can include gastrointestinal symptoms","Ischemia is less likely without typical radiation","Relief with antacid would reliably distinguish the two"],1,"Acute coronary ischemia frequently presents with atypical/gastrointestinal symptoms such as nausea.","غالبًا ما يتظاهر نقص التروية التاجي بأعراض غير نموذجية أو هضمية مثل الغثيان."],
+      ["Q007",1,"Easy","During a tracing review, the instructor points to the segment just after the QRS complex and compares it with baseline. Which segment is the instructor examining?",["Q wave","PR segment","ST segment","P wave"],2,"The ST segment lies immediately after the QRS complex and is compared to baseline for ischemia/injury.","يقع مقطع ST مباشرة بعد مركب QRS ويُقارن بخط الأساس للكشف عن نقص التروية."],
+      ["Q008",1,"Moderate","During a tracing review, the instructor points to the segment just after the QRS complex and compares it with baseline. Which change in the illustrated sequence is associated with altered repolarization during ischemia?",["Shortened PR interval","Loss of every P wave","T-wave inversion","Widened P wave"],2,"T-wave inversion reflects altered ventricular repolarization caused by myocardial ischemia.","يعكس انقلاب موجة T تغيرًا في إعادة استقطاب البطينين بسبب نقص التروية."],
+      ["Q009",1,"Difficult","During a tracing review, the instructor points to the segment just after the QRS complex and compares it with baseline. A persistent abnormal Q wave remains without new ST or T changes. What can this pattern represent?",["Transient subendocardial ischemia","Acute pericardial inflammation","Active transmural injury","Previous infarction"],3,"A persistent abnormal Q wave without acute ST/T changes indicates a previous (old) infarction.","يشير بقاء موجة Q غير طبيعية دون تغيرات ST/T جديدة إلى احتشاء سابق."],
+      ["Q010",1,"Easy","A nurse reviews serial blood samples taken after an episode of chest pain and compares the results with the biomarker table. Which marker is preferred for detecting myocardial injury?",["Albumin","Serum sodium","Total bilirubin","Cardiac troponin"],3,"Cardiac troponin is the gold-standard, most specific biomarker for detecting myocardial injury.","يُعد التروبونين القلبي المؤشر الحيوي الأكثر نوعية والأفضل للكشف عن إصابة عضلة القلب."],
+      ["Q011",1,"Moderate","A nurse reviews serial blood samples taken after an episode of chest pain and compares the results with the biomarker table. Why does an isolated increase in myoglobin require cautious interpretation?",["It is specific to cardiac valves","Skeletal muscle injury can also release it","It never rises early","It measures coronary diameter"],1,"Myoglobin is not cardiac-specific; skeletal muscle trauma or injury also elevates it.","الميوغلوبين ليس نوعيًا للقلب؛ إذ يمكن أن يرتفع أيضًا نتيجة إصابة العضلات الهيكلية."],
+      ["Q012",1,"Difficult","A nurse reviews serial blood samples taken after an episode of chest pain and compares the results with the biomarker table. Which finding best supports NSTEMI in a patient with acute ischemic symptoms but no persistent ST elevation?",["Isolated troponin elevation unchanged from chronic baseline","Transient ST depression with repeatedly normal troponin","New ST elevation persisting in contiguous leads","Dynamic troponin rise above the reference limit"],3,"NSTEMI is confirmed by acute ischemic symptoms without persistent ST elevation plus a dynamic rise in troponin.","يُؤكد احتشاء NSTEMI بأعراض نقص التروية دون ارتفاع مستمر في ST مع ارتفاع ديناميكي في التروبونين."],
+      ["Q013",1,"Easy","The catheterization team treats an occluded coronary artery using the balloon and stent sequence illustrated in the intervention figure. What is the immediate goal of this procedure?",["Reduce lung volume","Measure venous reflux","Increase clot size","Restore coronary flow"],3,"The immediate goal of PCI (balloon and stent) is to restore coronary blood flow to the myocardium.","الهدف الفوري للقسطرة التاجية (البالون والدعامة) هو استعادة تدفق الدم التاجي."],
+      ["Q014",1,"Moderate","The catheterization team treats an occluded coronary artery using the balloon and stent sequence illustrated in the intervention figure. What role does the expanded stent play after balloon inflation?",["Replaces a valve leaflet","Paces the atria","Bypasses the pulmonary veins","Supports the opened lumen"],3,"The expanded stent acts as a scaffold to keep the arterial lumen open after angioplasty.","تعمل الدعامة الموسعة على إبقاء لمعة الشريان مفتوحة بعد النفخ بالبالون."],
+      ["Q015",1,"Difficult","The catheterization team treats an occluded coronary artery using the balloon and stent sequence illustrated in the intervention figure. How does this treatment differ from fibrinolysis alone?",["It reroutes flow through an anastomosed conduit","It mechanically opens the culprit lesion","It reduces myocardial demand through negative chronotropy","It enzymatically degrades thrombus without supporting the vessel"],1,"PCI mechanically opens the culprit lesion and supports it, whereas fibrinolysis only dissolves clots enzymatically.","تفتح القسطرة التاجية الآفة ميكانيكيًا، بينما تحلل مذيبات الخثرة الجلطة إنزيميًا فقط."],
+      ["Q016",1,"Easy","A patient eligible for prescribed fibrinolysis cannot reach a PCI facility in time. The nurse prepares for treatment and subsequent observation. Which structure is targeted by the fibrinolytic medication?",["The ventricular septum","Fibrin in the thrombus","Aortic valve leaflets","Coronary smooth muscle alone"],1,"Fibrinolytic agents target and break down fibrin strands inside the thrombus.","تستهدف أدوية إذابة الخثرة خيوط الفيبرين داخل الجلطة."],
+      ["Q017",1,"Moderate","A patient eligible for prescribed fibrinolysis cannot reach a PCI facility in time. The nurse prepares for treatment and subsequent observation. Which nursing practice reduces avoidable trauma during treatment?",["Repeat routine arterial punctures","Minimize additional needle punctures","Schedule intramuscular injections","Massage puncture sites"],1,"Minimizing unnecessary needle punctures lowers bleeding risk during fibrinolytic therapy.","يقلل تقليل وخز الإبر غير الضروري من خطر النزيف أثناء العلاج بمذيبات الخثرة."],
+      ["Q018",1,"Difficult","A patient eligible for prescribed fibrinolysis cannot reach a PCI facility in time. The nurse prepares for treatment and subsequent observation. Which new finding most urgently suggests a serious complication rather than successful reperfusion?",["Reduced ischemic discomfort","Sudden neurologic deficit","Transient accelerated idioventricular rhythm","Resolution of ST elevation"],1,"A sudden neurologic deficit indicates possible intracranial hemorrhage, a life-threatening complication of fibrinolysis.","يشير العجز العصبي المفاجئ إلى احتمال حدوث نزيف داخل الجمجمة، وهو من أخطر المضاعفات."],
+      ["Q019",1,"Easy","After femoral PCI, the nurse compares the puncture site, flank discomfort and distal circulation with the postprocedure complications table. Which peripheral finding suggests arterial occlusion?",["Normal toe movement alone","Symmetrical capillary refill","Warm foot with strong pulses","Newly absent pedal pulse"],3,"A newly absent pedal pulse distal to the femoral puncture site signals acute arterial occlusion.","يشير غياب نبض القدم حديثًا أسفل موضع القسطرة إلى انسداد شرياني حاد."],
+      ["Q020",1,"Moderate","After femoral PCI, the nurse compares the puncture site, flank discomfort and distal circulation with the postprocedure complications table. Which finding suggests a pseudoaneurysm rather than a simple bruise?",["Stable skin temperature","Mild adhesive itching","Flat, fading discoloration","Pulsatile mass with a bruit"],3,"A pulsatile mass with an audible bruit is characteristic of a femoral pseudoaneurysm.","تشير الكتلة النابضة المصحوبة بلغط إلى وجود أم دم كاذبة."],
+      ["Q021",1,"Difficult","After femoral PCI, the nurse compares the puncture site, flank discomfort and distal circulation with the postprocedure complications table. The site looks dry, but flank pain, tachycardia and hypotension develop. Which concealed complication fits best?",["Contrast-associated kidney injury","Localized femoral pseudoaneurysm","Acute femoral artery occlusion","Retroperitoneal hemorrhage"],3,"Flank pain with hypotension and tachycardia despite a dry puncture site indicates concealed retroperitoneal hemorrhage.","يدل ألم الخاصرة مع تسرع القلب وهبوط الضغط رغم جفاف موضع البزل على نزيف خلف الصفاق."],
+      ["Q022",1,"Easy","A patient with coronary disease reviews a diagram showing a graft connected beyond a severely narrowed coronary segment. Which operation is illustrated?",["Pulmonary thrombectomy","Coronary artery bypass grafting","Carotid endarterectomy","Valve replacement"],1,"Connecting a graft beyond a narrowed coronary artery describes coronary artery bypass grafting (CABG).","توصيل طُعم وعائي بعد تضيق شديد في الشريان التاجي يمثل جراحة مجازة الشريان التاجي (CABG)."],
+      ["Q023",1,"Moderate","A patient with coronary disease reviews a diagram showing a graft connected beyond a severely narrowed coronary segment. Which leg vessel may provide the conduit shown in the graft diagram?",["Thoracic duct","Femoral nerve","Saphenous vein","Popliteal artery only"],2,"The saphenous vein from the leg is a commonly harvested conduit for CABG.","يُعد الوريد الصافن من الساق من أكثر الأوعية استخدامًا كطُعم في جراحة المجازة."],
+      ["Q024",1,"Difficult","A patient with coronary disease reviews a diagram showing a graft connected beyond a severely narrowed coronary segment. Why can distal perfusion improve even if the native plaque remains in place?",["The graft provides an alternative route for blood","The conduit lowers demand by slowing heart rate","The conduit removes the obstructing thrombus","The conduit dilates the native stenosis from within"],0,"A bypass graft restores distal perfusion by creating an alternative route around the blockage.","يوفر الطُعم مسارًا بديلًا لتدفق الدم متجاوزًا التضيق الأصلي."],
+      ["Q025",1,"Easy","While assessing recovery after infarction, the nurse compares symptoms during activity with baseline findings and reviews the patient's discharge plan. Which symptom should interrupt an activity session?",["Normal conversation","Unchanged exercise tolerance","Recurrent chest pain","Comfortable breathing"],2,"Recurrent chest pain during recovery activity signals ischemia and requires stopping the session.","يُشير ألم الصدر المتكرر أثناء النشاط إلى نقص تروية ويستدعي إيقاف التمرين فورًا."],
+      ["Q026",1,"Moderate","While assessing recovery after infarction, the nurse compares symptoms during activity with baseline findings and reviews the patient's discharge plan. Which finding suggests development of pulmonary congestion?",["Clear lung bases","New bilateral crackles and dyspnea","Stable oxygenation without distress","Normal respiratory effort"],1,"New bilateral crackles and dyspnea indicate fluid accumulation and pulmonary congestion.","تشير الخراخر الثنائية الجديدة وضيق التنفس إلى احتقان رئوي."],
+      ["Q027",1,"Difficult","While assessing recovery after infarction, the nurse compares symptoms during activity with baseline findings and reviews the patient's discharge plan. Which discharge plan best balances recovery with avoidance of excessive cardiac workload?",["Unstructured exercise limited only by the patient's previous fitness","Graded activity within symptom limits","Restriction to passive exercise throughout recovery","Immediate return to pre-infarction intensity once pain resolves"],1,"Graded activity within symptom limits safely rebuilds endurance without overloading the healing heart.","يساعد النشاط المتدرج ضمن حدود الأعراض على التعافي الآمن دون إجهاد القلب."],
+      ["Q028",1,"Moderate","An adult with coronary narrowing develops tachycardia during acute blood loss and then reports chest pressure despite no documented new thrombus. Which change directly reduces oxygen-carrying capacity?",["Increased heart rate alone","Increased coronary diameter","Loss of hemoglobin","Shortened atrial conduction"],2,"Acute blood loss decreases hemoglobin, directly reducing the blood's oxygen-carrying capacity.","يقلل فقدان الهيموغلوبين من قدرة الدم على حمل الأكسجين مباشرة."],
+      ["Q029",1,"Moderate","An adult with coronary narrowing develops tachycardia during acute blood loss and then reports chest pressure despite no documented new thrombus. Which change simultaneously raises myocardial oxygen demand?",["Reduced workload","Slower contraction rate","Rest","Tachycardia"],3,"Tachycardia increases myocardial work and significantly raises oxygen demand.","يزيد تسرع القلب من عمل عضلة القلب ويرفع حاجتها إلى الأكسجين."],
+      ["Q030",1,"Moderate","An adult with coronary narrowing develops tachycardia during acute blood loss and then reports chest pressure despite no documented new thrombus. Which explanation best connects these findings to ischemia?",["Supply falls while demand rises","Coronary narrowing increases oxygen reserve","A new clot is required in every case","Both supply and demand disappear"],0,"Demand-supply mismatch occurs when oxygen supply drops (anemia) while demand rises (tachycardia).","يحدث نقص التروية عند انخفاض الإمداد بالأكسجين مع ارتفاع الطلب عليه في الوقت نفسه."],
+
+      // ---------------- UNIT 2: HEART FAILURE (Q031–Q060) ----------------
+      ["Q031",2,"Easy","An echocardiography report lists end-diastolic volume as 120 mL and stroke volume as 36 mL in a patient with exertional dyspnea. What does ejection fraction describe?",["Mean arterial pressure","Heart rate during exertion","Volume remaining after atrial filling","Fraction of end-diastolic volume ejected"],3,"Ejection fraction is the percentage/fraction of end-diastolic volume ejected with each beat.","الكسر القذفي هو نسبة حجم الدم المقذوف من البطين مع كل نبضة إلى الحجم في نهاية الانبساط."],
+      ["Q032",2,"Moderate","An echocardiography report lists end-diastolic volume as 120 mL and stroke volume as 36 mL in a patient with exertional dyspnea. Which ejection fraction follows from the reported measurements?",["70%","83%","36%","30%"],3,"EF = (Stroke Volume / End-Diastolic Volume) × 100 = (36 / 120) × 100 = 30%.","الكسر القذفي = (36 ÷ 120) × 100 = 30%."],
+      ["Q033",2,"Difficult","An echocardiography report lists end-diastolic volume as 120 mL and stroke volume as 36 mL in a patient with exertional dyspnea. Which ventricular abnormality best fits the calculated result?",["Impaired relaxation with normal fractional emptying","Impaired systolic contraction","Normal emptying with reduced venous return","Isolated elevation of right atrial pressure"],1,"An EF of 30% indicates reduced ejection fraction due to impaired systolic contraction.","يشير الكسر القذفي البالغ 30% إلى ضعف الانقباض البطيني الانقباضي."],
+      ["Q034",2,"Easy","The nurse uses the functional classification table to compare a patient's comfort at rest with the activity that provokes fatigue. Which classification system describes this relationship?",["NYHA functional class","Ankle-brachial index","Apgar score","Glasgow Coma Scale"],0,"The New York Heart Association (NYHA) classification grades heart failure symptoms by activity level.","تصنف جمعية القلب الأمريكية (NYHA) قصور القلب حسب الأعراض المرتبطة بمستوى النشاط."],
+      ["Q035",2,"Moderate","The nurse uses the functional classification table to compare a patient's comfort at rest with the activity that provokes fatigue. Ordinary activity produces symptoms but the patient is comfortable at rest. Which class applies?",["Class II","Class III","Class I","Class IV"],0,"NYHA Class II: comfortable at rest, but ordinary physical activity causes fatigue or dyspnea.","الفئة الثانية (Class II): مرتاح أثناء الراحة ولكن النشاط العادي يسبب الأعراض."],
+      ["Q036",2,"Difficult","The nurse uses the functional classification table to compare a patient's comfort at rest with the activity that provokes fatigue. Later, dressing causes dyspnea, but symptoms still resolve at rest. Which reassessment best fits?",["Class IV because dressing causes dyspnea","Class II because rest relieves symptoms","Class I because no resting symptoms are present","Class III rather than II"],3,"Less-than-ordinary activity (like dressing) causing symptoms while still comfortable at rest indicates Class III.","ظهور الأعراض مع نشاط أقل من المعتاد (مثل ارتداء الملابس) مع الراحة التامة عند السكون يمثل الفئة الثالثة."],
+      ["Q037",2,"Easy","A cardiomyopathy illustration contrasts a dilated ventricle with a small ventricular cavity and a thick septum in another patient. Which condition features a thick septum and impaired relaxation?",["Venous insufficiency","Hypertrophic cardiomyopathy","Dilated cardiomyopathy","Pulmonary embolism"],1,"Hypertrophic cardiomyopathy is characterized by septal thickening and impaired diastolic relaxation.","يتميز اعتلال عضلة القلب الضخامي بتثخن الحاجز وضعف الاسترخاء الانبساطي."],
+      ["Q038",2,"Moderate","A cardiomyopathy illustration contrasts a dilated ventricle with a small ventricular cavity and a thick septum in another patient. Which function is most directly limited by slow ventricular relaxation?",["Diastolic filling","Aortic oxygen diffusion","Renal sodium filtration alone","Peripheral clot breakdown"],0,"Slow ventricular relaxation directly impairs diastolic filling.","يحد بطء استرخاء البطين مباشرة من الامتلاء الانبساطي."],
+      ["Q039",2,"Difficult","A cardiomyopathy illustration contrasts a dilated ventricle with a small ventricular cavity and a thick septum in another patient. The other ventricle is enlarged and contracts weakly. Which mechanism explains reduced output in this case?",["Outflow obstruction from septal thickening","Isolated restriction of diastolic filling","Reduced systolic emptying","Increased systemic venous capacitance"],2,"In dilated cardiomyopathy, an enlarged, weak ventricle reduces systolic emptying.","في اعتلال عضلة القلب التوسعي، يؤدي ضعف الانقباض إلى انخفاض الإفراغ الانقباضي."],
+      ["Q040",2,"Easy","A patient with left ventricular failure has difficulty breathing when supine and develops crackles at both lung bases that persist after coughing. What is the term for dyspnea when lying flat?",["Claudication","Hemoptysis","Nocturia","Orthopnea"],3,"Orthopnea is shortness of breath that occurs when lying flat.","ضيق النفس الاضطجاعي (Orthopnea) هو صعوبة التنفس عند الاستلقاء."],
+      ["Q041",2,"Moderate","A patient with left ventricular failure has difficulty breathing when supine and develops crackles at both lung bases that persist after coughing. Which pressure change drives this lung finding?",["Isolated fall in systemic venous pressure","Reduced left atrial pressure","Reduced pulmonary venous pressure","Increased pulmonary capillary pressure"],3,"Left ventricular failure backs blood up, raising pulmonary capillary pressure and causing crackles.","يؤدي فشل البطين الأيسر إلى ارتفاع ضغط الشعيرات الرئوية مما يسبب الخراخر."],
+      ["Q042",2,"Difficult","A patient with left ventricular failure has difficulty breathing when supine and develops crackles at both lung bases that persist after coughing. Urine output also declines. Which response can worsen the original congestion?",["Reduced sympathetic activity lowering afterload","Renal vasodilation restoring filtration","Renin-mediated sodium and water retention","Natriuretic peptide release increasing sodium excretion"],2,"Activation of the RAAS causes renin-mediated sodium and water retention, worsening fluid overload and congestion.","يفاقم احتباس الصوديوم والماء الناتج عن نظام الرينين من الاحتقان الرئوي."],
+      ["Q043",2,"Easy","A patient with distended neck veins, weight gain and ankle swelling is assessed for systemic congestion and structural heart disease. Which finding reflects dependent edema in a bedbound patient?",["Sacral swelling","Digital tremor","Constricted pupils","Dry lips"],0,"In bedbound patients, gravity pulls excess fluid to the sacral area, causing sacral edema.","في المرضى طريحي الفراش، تتجمع الوذمة الاعتمادية في المنطقة العجزية."],
+      ["Q044",2,"Moderate","A patient with distended neck veins, weight gain and ankle swelling is assessed for systemic congestion and structural heart disease. Which test can show valve function and ventricular wall motion?",["Sputum culture","Pulse oximetry","Echocardiography","Urine specific gravity"],2,"Echocardiography visualizes heart valves, chamber dimensions, and ventricular wall motion.","يُظهر تخطيط صدى القلب (الإيكو) وظيفة الصمامات وحركة جدران البطينين."],
+      ["Q045",2,"Difficult","A patient with distended neck veins, weight gain and ankle swelling is assessed for systemic congestion and structural heart disease. Which interpretation links a raised BNP to the patient's hemodynamic state?",["Chamber stretch promotes peptide release","Myocyte necrosis releases BNP as a specific infarct marker","BNP directly quantifies left ventricular ejection fraction","Volume contraction increases BNP through renin"],0,"BNP is released by cardiac chambers in response to wall stretch and volume overload.","يُفرز الببتيد الدماغي المدر للصوديوم (BNP) نتيجة تمدد حجرات القلب بزيادة الحجم."],
+      ["Q046",2,"Easy","A patient receiving a loop diuretic and digoxin for heart failure reports weakness. The nurse reviews pulse, electrolytes and fluid balance. Which electrolyte can be depleted by loop diuresis?",["Potassium","Iron","Vitamin B12","Hemoglobin"],0,"Loop diuretics increase renal excretion of potassium, risking hypokalemia.","تؤدي مدرات البول العروية إلى فقدان البوتاسيوم مما يسبب نقصه في الدم."],
+      ["Q047",2,"Moderate","A patient receiving a loop diuretic and digoxin for heart failure reports weakness. The nurse reviews pulse, electrolytes and fluid balance. What is the intended contractile effect of digoxin?",["Permanent cessation of AV conduction","Increased ventricular stiffness","Complete suppression of contraction","Increased force of contraction"],3,"Digoxin acts as a positive inotrope, increasing the force of myocardial contraction.","يزيد الديجوكسين من قوة انقباض عضلة القلب."],
+      ["Q048",2,"Difficult","A patient receiving a loop diuretic and digoxin for heart failure reports weakness. The nurse reviews pulse, electrolytes and fluid balance. Why is a low potassium result especially important in this medication combination?",["It confirms that congestion is adequately controlled","It increases susceptibility to digoxin toxicity","It indicates primary hyperaldosteronism rather than diuresis","It suggests digoxin is being cleared more rapidly"],1,"Hypokalemia enhances digoxin binding to myocardial cells, significantly increasing toxicity risk.","يزيد نقص البوتاسيوم من احتمالية حدوث تسمم الديجوكسين."],
+      ["Q049",2,"Easy","During a home-care review, a patient asks how to detect fluid accumulation before visible swelling makes walking uncomfortable. Which daily measurement best tracks fluid change?",["Arm span","Standing height","Body weight","Pupil diameter"],2,"Daily body weight is the most sensitive and reliable indicator of early fluid retention.","يُعد الوزن اليومي للجسم المؤشر الأدق لرصد احتباس السوائل المبكر."],
+      ["Q050",2,"Moderate","During a home-care review, a patient asks how to detect fluid accumulation before visible swelling makes walking uncomfortable. Which method makes consecutive daily measurements most comparable?",["Same scale, time and similar clothing","Only when shoes feel tight","After varying meals","Different scales each evening"],0,"Weighing at the same time each day on the same scale in similar clothing ensures accuracy.","الوزن في نفس الوقت وعلى نفس الميزان وبملابس متشابهة يضمن دقة المقارنة."],
+      ["Q051",2,"Difficult","During a home-care review, a patient asks how to detect fluid accumulation before visible swelling makes walking uncomfortable. Weight rises quickly with increasing dyspnea. Which interpretation should guide follow-up?",["Possible worsening congestion requiring clinical review","Isolated scale variation despite respiratory symptoms","Expected gain from resistance training","Improved nutritional status after discharge"],0,"Rapid weight gain accompanied by dyspnea signals worsening heart failure congestion needing review.","تشير الزيادة السريعة في الوزن مع ضيق التنفس إلى تفاقم الاحتقان ويستدعي المراجعة الطبية."],
+      ["Q052",2,"Easy","The nurse explains device and surgical options to a patient with ventricular dyssynchrony and a history of obstructive coronary disease. Which therapy coordinates contraction of both ventricles?",["Diagnostic bronchoscopy","Pulse oximetry","Cardiac resynchronization","Venous ablation"],2,"Cardiac resynchronization therapy (CRT) uses biventricular pacing to coordinate ventricular contraction.","ينسق علاج إعادة التزامن القلبي (CRT) انقباض البطينين معًا."],
+      ["Q053",2,"Moderate","The nurse explains device and surgical options to a patient with ventricular dyssynchrony and a history of obstructive coronary disease. In the pacing diagram, which route provides access for the left ventricular lead?",["Pulmonary artery","Aortic arch","Superior mesenteric artery","Coronary sinus"],3,"The left ventricular pacing lead is threaded through the coronary sinus.","يمر سلك تنظيم البطين الأيسر عبر الجيب التاجي."],
+      ["Q054",2,"Difficult","The nurse explains device and surgical options to a patient with ventricular dyssynchrony and a history of obstructive coronary disease. Why could revascularization help a different patient whose ventricular dysfunction is ischemic?",["It improves filling by restoring atrial rhythm","It coordinates ventricular depolarization through a pacing lead","It reduces pulmonary fluid through direct diuresis","Improved coronary perfusion may improve function"],3,"Restoring blood flow to ischemic myocardium can recover hibernating muscle and improve pumping function.","قد يؤدي تحسين التروية التاجية إلى استعادة وظيفة عضلة القلب المتأثرة بنقص التروية."],
+      ["Q055",2,"Easy","A patient with heart failure abruptly becomes breathless and restless. Crackles spread upward, and the nurse observes pink frothy sputum. Which acute complication best fits this presentation?",["Uncomplicated varicosities","Pulmonary edema","Stable claudication","Isolated ankle edema"],1,"Acute dyspnea, crackles, and pink frothy sputum are classic signs of acute pulmonary edema.","ضيق التنفس الحاد والخراخر والبلغم الوردي الرغوي علامات كلاسيكية للوذمة الرئوية الحادة."],
+      ["Q056",2,"Moderate","A patient with heart failure abruptly becomes breathless and restless. Crackles spread upward, and the nurse observes pink frothy sputum. Which bedside measure promptly evaluates oxygenation during initial assessment?",["Serum cholesterol","Pulse oximetry","Ankle circumference","Body mass index"],1,"Pulse oximetry provides immediate, continuous bedside evaluation of oxygen saturation.","يوفر مقياس التأكسج النبضي تقييمًا فوريًا لمستوى الأكسجة عند السرير."],
+      ["Q057",2,"Difficult","A patient with heart failure abruptly becomes breathless and restless. Crackles spread upward, and the nurse observes pink frothy sputum. Which sequence best explains the sudden gas-exchange problem?",["Raised left atrial pressure drives fluid into alveoli","Pleural fluid compressing an otherwise aerated lung","Increased permeability from primary alveolar inflammation","Acute pulmonary arterial obstruction reducing perfusion"],0,"Severely elevated left atrial pressure pushes fluid across capillaries into the alveoli, blocking gas exchange.","يدفع ارتفاع ضغط الأذين الأيسر السوائل إلى الأسناخ الرئوية مما يعيق تبادل الغازات."],
+      ["Q058",2,"Moderate","A nurse evaluates a heart failure care plan by comparing exercise tolerance, signs of congestion and indicators of tissue perfusion. Which observation indicates improved functional tolerance?",["New breathlessness at rest","Walks farther before becoming breathless","More dyspnea with dressing","Shorter walking distance"],1,"Walking farther before experiencing dyspnea demonstrates improved functional tolerance.","يشير المشي لمسافة أطول قبل ضيق التنفس إلى تحسن التحمل الوظيفي."],
+      ["Q059",2,"Moderate","A nurse evaluates a heart failure care plan by comparing exercise tolerance, signs of congestion and indicators of tissue perfusion. Which finding suggests poor forward flow rather than isolated fluid accumulation?",["Ankle swelling alone","Cool skin with falling urine output","Tighter shoes alone","Increased daily weight alone"],1,"Cool skin and declining urine output reflect poor systemic perfusion (low forward cardiac output).","يشير برود الجلد وانخفاض إنتاج البول إلى ضعف التروية المحيطية وقلة النتاج القلبي."],
+      ["Q060",2,"Moderate","A nurse evaluates a heart failure care plan by comparing exercise tolerance, signs of congestion and indicators of tissue perfusion. Which exercise plan best suits a stable patient after an acute exacerbation resolves?",["Ignore fatigue until faintness occurs","Continue prolonged bed rest indefinitely","Gradually increase activity with rest periods","Perform maximal exertion immediately"],2,"Paced, gradual increases in activity with rest periods safely restore conditioning.","زيادة النشاط تدريجيًا مع فترات راحة تناسب المرضى المستقرين بعد النوبة الحادة."],
+
+      // ---------------- UNIT 3: ARTERIAL DISORDERS (Q061–Q090) ----------------
+      ["Q061",3,"Easy","A nurse reviews how a fatty streak differs from an advanced fibrous plaque in the wall of a lower-extremity artery. Which disorder produces these lesions?",["Venous reflux","Atherosclerosis","Pericarditis","Bronchiectasis"],1,"Atherosclerosis produces fatty streaks that progress to advanced fibrous plaques in arteries.","ينتج تصلب الشرايين لويحات دهنية تتطور إلى لويحات ليفية في جدار الشريان."],
+      ["Q062",3,"Moderate","A nurse reviews how a fatty streak differs from an advanced fibrous plaque in the wall of a lower-extremity artery. Which change most directly compromises tissue perfusion?",["Increased venous capacitance","Narrowing of the arterial lumen","Reduced venous valve closure","Dilation of superficial veins"],1,"Narrowing of the arterial lumen directly limits blood flow and tissue perfusion.","يؤدي تضيق لمعة الشريان مباشرة إلى نقص التروية الدموية للأنسجة."],
+      ["Q063",3,"Difficult","A nurse reviews how a fatty streak differs from an advanced fibrous plaque in the wall of a lower-extremity artery. Which intervention addresses a modifiable contributor rather than an inherited risk?",["Prioritize screening based on age","Support nicotine cessation","Document a first-degree relative's vascular disease","Review genetic susceptibility to early atherosclerosis"],1,"Smoking/nicotine use is a modifiable risk factor, unlike age or family history.","التدخين والنيكوتين من عوامل الخطر القابلة للتعديل، على عكس العمر والتاريخ العائلي."],
+      ["Q064",3,"Easy","While walking uphill, a patient repeatedly develops calf cramping at a predictable distance, with relief after several minutes of rest. What term describes this pattern?",["Orthopnea","Pleurisy","Intermittent claudication","Venous eczema"],2,"Predictable exertional calf pain relieved by rest is intermittent claudication.","الألم المتكرر في الربلة أثناء المشي والذي يزول بالراحة يُسمى العرج المتقطع."],
+      ["Q065",3,"Moderate","While walking uphill, a patient repeatedly develops calf cramping at a predictable distance, with relief after several minutes of rest. Why does exertion reproduce the symptoms?",["Venous valves suddenly disappear","Exercise permanently closes all capillaries","Rest raises oxygen demand","Muscle oxygen demand exceeds arterial supply"],3,"Exercise increases muscle oxygen demand beyond what the narrowed arteries can supply.","يزيد النشاط حاجة العضلات للأكسجين بما يفوق قدرة الشرايين المتضيقة على الإمداد."],
+      ["Q066",3,"Difficult","While walking uphill, a patient repeatedly develops calf cramping at a predictable distance, with relief after several minutes of rest. Which subsequent change suggests more advanced ischemia?",["Tenderness localized along a superficial vein","Calf pain only at a longer walking distance","Leg heaviness with ankle edema after prolonged standing","Forefoot pain at rest relieved by dependency"],3,"Rest pain in the forefoot relieved by dangling the leg indicates critical/advanced limb ischemia.","يشير ألم مقدمة القدم أثناء الراحة والذي يخف بتدلية الساق إلى نقص تروية متقدم."],
+      ["Q067",3,"Easy","The nurse compares an affected foot while elevated and then dependent, noting temperature, color and pulses in both limbs. Which change typically appears on elevating an ischemic foot?",["Rapid ankle swelling","Pallor","New bruising","Brown hemosiderin staining immediately"],1,"Elevation reduces gravity-assisted arterial flow, causing pallor in an ischemic foot.","يسبب رفع القدم المصابة بنقص التروية شحوبًا فيها."],
+      ["Q068",3,"Moderate","The nurse compares an affected foot while elevated and then dependent, noting temperature, color and pulses in both limbs. Which observation after lowering the foot supports arterial disease?",["Dependent rubor","New varicose veins","Disappearance of all pedal pain permanently","Immediate loss of nail plates"],0,"Dependent rubor (reddish-purple discoloration when lowered) is a classic sign of arterial insufficiency.","الاحمرار الاعتمادي عند خفض القدم علامة كلاسيكية لمرض الشرايين."],
+      ["Q069",3,"Difficult","The nurse compares an affected foot while elevated and then dependent, noting temperature, color and pulses in both limbs. Which assessment supplements a difficult-to-palpate pedal pulse without assuming flow is absent?",["Assessment of systemic pulse pressure","Handheld Doppler assessment","Venous reflux mapping alone","Repeated measurement of ankle circumference"],1,"A handheld Doppler ultrasound detects arterial flow when pulses are nonpalpable.","يُستخدم جهاز الدوبلر اليدوي للكشف عن تدفق الدم عند صعوبة جس النبض."],
+      ["Q070",3,"Easy","A supine patient's right ankle pressures are 84 and 90 mmHg; brachial systolic pressures are 120 and 125 mmHg. Which pressure forms the denominator of the ankle-brachial index?",["Higher ankle pressure","Mean diastolic pressure","Lower ankle pressure","Higher brachial systolic pressure"],3,"The ABI denominator is the higher of the two brachial systolic blood pressures.","مقام مؤشر الكاحل-العضد هو القراءة الأعلى لضغط الدم الانقباضي العضدي."],
+      ["Q071",3,"Moderate","A supine patient's right ankle pressures are 84 and 90 mmHg; brachial systolic pressures are 120 and 125 mmHg. Which right-sided ABI follows from these readings?",["1.39","0.72","0.75","0.67"],1,"ABI = Higher right ankle systolic / Higher brachial systolic = 90 / 125 = 0.72.","مؤشر الكاحل-العضد = 90 ÷ 125 = 0.72."],
+      ["Q072",3,"Difficult","A supine patient's right ankle pressures are 84 and 90 mmHg; brachial systolic pressures are 120 and 125 mmHg. How should the calculated value be interpreted using the lecture table?",["Abnormal, consistent with PAD","Noncompressible ankle vessels requiring toe pressures","Normal pressure transfer to the ankle","Borderline ABI requiring exercise testing to establish abnormality"],0,"An ABI of 0.72 is ≤ 0.90, which is abnormal and consistent with peripheral arterial disease (PAD).","القيمة 0.72 أقل من 0.90، وهي غير طبيعية وتتوافق مع مرض الشرايين المحيطية."],
+      ["Q073",3,"Easy","A patient with suspected peripheral arterial disease has an unexpectedly high ankle pressure and an ankle-brachial index of 1.55. Which instrument detects flow during a manual ABI examination?",["Electroencephalograph","Doppler probe","Ophthalmoscope","Bronchoscope"],1,"A handheld Doppler probe is used to detect systolic flow signals during ABI measurement.","يُستخدم مسبار الدوبلر للكشف عن تدفق الدم أثناء قياس مؤشر الكاحل-العضد."],
+      ["Q074",3,"Moderate","A patient with suspected peripheral arterial disease has an unexpectedly high ankle pressure and an ankle-brachial index of 1.55. Which explanation best fits the unusually high index?",["Evidence of excellent perfusion","Complete venous valve failure","Poorly compressible calcified arteries","Very low ankle pressure"],2,"An ABI > 1.40 usually indicates noncompressible, calcified arterial walls (common in diabetes).","القيمة الأعلى من 1.40 تدل غالبًا على تصلب وتكلس جدران الشرايين وصعوبة انضغاطها."],
+      ["Q075",3,"Difficult","A patient with suspected peripheral arterial disease has an unexpectedly high ankle pressure and an ankle-brachial index of 1.55. Which additional measurement is most appropriate rather than declaring the limb normal?",["Repeat brachial diastolic pressure","Repeat ABI using only the lower ankle pressure","Toe-brachial index","Measure venous filling time"],2,"A toe-brachial index (TBI) bypasses calcified ankle vessels to assess distal perfusion accurately.","مؤشر إصبع القدم-العضد (TBI) هو الفحص البديل الأنسب عند تكلس شرايين الكاحل."],
+      ["Q076",3,"Easy","A stable patient with claudication asks about exercise, foot protection and medication at a peripheral vascular follow-up appointment. Which activity is central to supervised exercise therapy?",["Interval walking","Breath holding","Continuous immobility","Prolonged bed rest"],0,"Supervised interval walking (walking to discomfort, resting, repeating) improves collateral flow.","يُعد المشي المتقطع الخاضع للإشراف أساس العلاج بالتمارين لمرضى العرج المتقطع."],
+      ["Q077",3,"Moderate","A stable patient with claudication asks about exercise, foot protection and medication at a peripheral vascular follow-up appointment. Which daily habit helps detect injury before a small wound worsens?",["Apply heating pads overnight","Walk barefoot outdoors","Ignore painless blisters","Inspect both feet regularly"],3,"Daily foot inspection catches minor trauma early before ulcers or infection develop.","يساعد فحص القدمين يوميًا على اكتشاف الجروح الصغيرة مبكرًا قبل تفاقمها."],
+      ["Q078",3,"Difficult","A stable patient with claudication asks about exercise, foot protection and medication at a peripheral vascular follow-up appointment. The patient also has heart failure. Which claudication medication requires clarification?",["Atorvastatin","Low-dose aspirin","Clopidogrel","Cilostazol"],3,"Cilostazol is contraindicated in heart failure because phosphodiesterase-3 inhibitors worsen survival.","يُمنع استخدام سيلوستازول في مرضى قصور القلب ويجب مراجعة الوصفة."],
+      ["Q079",3,"Easy","The team compares images of three revascularization procedures: balloon expansion, plaque removal through an incision, and a conduit routed around a blockage. Which procedure uses balloon expansion?",["Bypass grafting","Angioplasty","Venous stripping","Endarterectomy"],1,"Angioplasty uses balloon inflation to compress plaque and widen a narrowed artery.","تستخدم رأب الوعاء (Angioplasty) نفخ البالون لتوسيع الشريان المتضيق."],
+      ["Q080",3,"Moderate","The team compares images of three revascularization procedures: balloon expansion, plaque removal through an incision, and a conduit routed around a blockage. Which procedure directly removes plaque through an arterial incision?",["Thrombolysis","Venous ablation","Sclerotherapy","Endarterectomy"],3,"Endarterectomy surgically excises atherosclerotic plaque directly from the arterial wall.","استئصال باطنة الشريان (Endarterectomy) يزيل اللويحة مباشرة عبر شق في الشريان."],
+      ["Q081",3,"Difficult","The team compares images of three revascularization procedures: balloon expansion, plaque removal through an incision, and a conduit routed around a blockage. Why does a bypass conduit restore distal flow without removing the lesion?",["It enlarges the stenotic segment with balloon pressure","It supplies an alternative arterial pathway","It excises plaque from the arterial intima","It withdraws fresh thrombus through a catheter"],1,"A bypass conduit routes blood around the obstruction through an alternative pathway.","يوفر الطُعم المجاز مسارًا شريانيًا بديلًا لتجاوز الانسداد."],
+      ["Q082",3,"Easy","After lower-extremity arterial reconstruction, the nurse compares the operative limb with baseline observations and findings in the other limb. Which finding directly assesses distal perfusion?",["Pedal Doppler signal","Visual acuity","Bowel sounds","Upper arm circumference"],0,"A pedal Doppler signal directly evaluates distal arterial blood flow.","يقيّم صوت الدوبلر عند القدم التروية الشريانية الطرفية مباشرة."],
+      ["Q083",3,"Moderate","After lower-extremity arterial reconstruction, the nurse compares the operative limb with baseline observations and findings in the other limb. Which change requires prompt escalation for suspected loss of graft flow?",["Unchanged sensation","Stable warmth and movement","Strong symmetrical pulses","New cool foot with lost distal signal"],3,"A newly cool foot with a lost distal Doppler signal signals acute graft occlusion requiring urgent care.","يشير برود القدم المفاجئ وفقدان النبض أو إشارة الدوبلر إلى انسداد الطُعم ويستدعي تدخلًا عاجلًا."],
+      ["Q084",3,"Difficult","After lower-extremity arterial reconstruction, the nurse compares the operative limb with baseline observations and findings in the other limb. Why should sensory and motor findings accompany the pulse assessment?",["They determine whether anticoagulation is therapeutic","They estimate venous valve competence","Ischemia can impair nerve and muscle function","They distinguish wound infection from hematoma"],2,"Acute ischemia compromises peripheral nerve and muscle function, causing numbness or weakness.","يؤدي نقص التروية الحاد إلى ضعف وظيفة الأعصاب والعضلات."],
+      ["Q085",3,"Easy","A patient with atrial fibrillation suddenly develops a painful pale foot with no palpable pedal pulse and new sensory loss. Which acute event best explains this pattern?",["Uncomplicated varicosities","Arterial embolism","Chronic venous eczema","Stable claudication"],1,"Sudden pain, pallor, pulselessness, and paresthesia in AFib strongly suggest acute arterial embolism.","يدل الألم المفاجئ والشحوب وغياب النبض والتنميل مع الرجفان الأذيني على انصمام شرياني حاد."],
+      ["Q086",3,"Moderate","A patient with atrial fibrillation suddenly develops a painful pale foot with no palpable pedal pulse and new sensory loss. Where could a systemic embolus originate in this patient?",["Superficial skin capillary","Normal alveolus","Left atrium","Intact venous valve leaflet only"],2,"Stasis in the left atrium during atrial fibrillation predisposes to thrombus formation and systemic emboli.","يتشكل الصمّ الجهازي عادةً في الأذين الأيسر عند مرضى الرجفان الأذيني."],
+      ["Q087",3,"Difficult","A patient with atrial fibrillation suddenly develops a painful pale foot with no palpable pedal pulse and new sensory loss. What makes new motor weakness especially urgent in this setting?",["It suggests a chronic neuropathy rather than acute ischemia","It favors isolated venous obstruction over arterial ischemia","It suggests a threatened ischemic limb","It indicates pain-limited motion without threatened tissue"],2,"New motor weakness indicates severe ischemia threatening limb viability.","يشير الضعف الحركي الجديد إلى طرف مهدد بنقص التروية الحاد."],
+      ["Q088",3,"Moderate","The nurse reviews a balloon embolectomy diagram and plans serial observations following removal of an obstructing limb embolus. Which maneuver removes the embolus after the catheter passes it?",["Leave the catheter as a bypass","Ligate the draining vein","Withdraw the inflated balloon with the embolus","Inflate a cuff on the arm"],2,"The embolectomy balloon is inflated distal to the clot and withdrawn to extract it.","تُنفخ قسطرة البالون خلف الجلطة ثم تُسحب لاستخراجها."],
+      ["Q089",3,"Moderate","The nurse reviews a balloon embolectomy diagram and plans serial observations following removal of an obstructing limb embolus. Which baseline should be documented before intervention for comparison later?",["Hand dominance alone","Distal circulation and neurologic function","Hair color","Usual meal times"],1,"Documenting baseline distal circulation and neurologic status enables accurate postprocedure comparison.","توثيق التروية الطرفية والحالة العصبية قبل التدخل ضروري للمقارنة بعده."],
+      ["Q090",3,"Moderate","The nurse reviews a balloon embolectomy diagram and plans serial observations following removal of an obstructing limb embolus. Which postprocedure finding most strongly supports restored flow?",["Persistent pallor with worsening weakness","Increasing ischemic rest pain","Return of a previously absent distal Doppler signal","New loss of sensation"],2,"Return of a previously absent distal Doppler signal confirms restored arterial blood flow.","عودة إشارة الدوبلر الطرفية الغائبة سابقًا يؤكد استعادة تدفق الدم."],
+
+      // ---------------- UNIT 4: VENOUS DISORDERS (Q091–Q120) ----------------
+      ["Q091",4,"Easy","After hip surgery, a patient remains immobile and develops a deep leg vein thrombus with a free tail projecting into the lumen. Which component of Virchow's triad is most directly linked to immobility?",["Arterial vasospasm","Ventricular hypertrophy","Reduced platelet count","Venous stasis"],3,"Immobility causes venous stasis, a major component of Virchow's triad.","يؤدي عدم الحركة إلى الركود الوريدي وهو أحد أضلاع ثالوث فيرخوف."],
+      ["Q092",4,"Moderate","After hip surgery, a patient remains immobile and develops a deep leg vein thrombus with a free tail projecting into the lumen. Where would a fragment typically travel after crossing the right heart?",["Cerebral arteries","Pulmonary arteries","Coronary arteries","Renal arteries"],1,"A dislodged venous thrombus travels through the right heart into the pulmonary arteries (PE).","تنتقل الجلطة الوريدية بعد مرورها بالقلب الأيمن إلى الشرايين الرئوية."],
+      ["Q093",4,"Difficult","After hip surgery, a patient remains immobile and develops a deep leg vein thrombus with a free tail projecting into the lumen. Which new assessment finding most urgently suggests migration rather than local clot extension?",["Newly prominent superficial leg veins","Increased local calf tenderness","Sudden dyspnea and pleuritic pain","Greater asymmetry of leg circumference"],2,"Sudden dyspnea and pleuritic chest pain indicate probable pulmonary embolism.","يشير ضيق التنفس المفاجئ وألم الصدر الجنبي إلى احتمال الانصمام الرئوي."],
+      ["Q094",4,"Easy","A patient develops unilateral calf swelling, warmth and heaviness. The nurse compares both legs and discusses confirmation with the clinical team. Which imaging test is usually first-line for suspected leg DVT?",["Spirometry","Plain chest radiograph","Coronary angiography","Venous duplex ultrasound"],3,"Venous duplex ultrasound is the first-line noninvasive test to diagnose DVT.","يُعد التصوير المزدوج للأوردة (دوبلكس) الفحص الأولي لتشخيص جلطة الساق العميقة."],
+      ["Q095",4,"Moderate","A patient develops unilateral calf swelling, warmth and heaviness. The nurse compares both legs and discusses confirmation with the clinical team. Which ultrasound observation supports thrombosis?",["Vein fully collapses normally","Normal arterial pulsatility alone","Normal valve closure alone","Vein fails to compress"],3,"Noncompressibility of a vein on ultrasound confirms an intraluminal thrombus.","عدم انضغاط الوريد عند الفحص بالموجات فوق الصوتية يؤكد وجود خثرة."],
+      ["Q096",4,"Difficult","A patient develops unilateral calf swelling, warmth and heaviness. The nurse compares both legs and discusses confirmation with the clinical team. Why is a larger calf circumference insufficient to establish the diagnosis?",["Circumference measures the length of the clot rather than its site","Swelling is nonspecific and needs further evaluation","Circumference estimates collateral flow rather than obstruction","Warmth is more specific for superficial disease than ultrasound"],1,"Unilateral calf swelling is nonspecific and has many causes, requiring confirmatory imaging.","تورم الربلة عرض غير نوعي ويتطلب فحصًا تصويريًا لتأكيد التشخيص."],
+      ["Q097",4,"Easy","A patient beginning anticoagulation for confirmed venous thrombosis asks whether the prescribed drug will immediately remove the existing clot. What is the primary purpose of anticoagulation here?",["Prevent extension and new thrombosis","Ablate venous valves","Dissolve all fibrin immediately","Mechanically extract the thrombus"],0,"Anticoagulants prevent clot extension and new thrombus formation while the body slowly clears the existing clot.","تمنع مضادات التخثر امتداد الجلطة أو تكون جلطات جديدة."],
+      ["Q098",4,"Moderate","A patient beginning anticoagulation for confirmed venous thrombosis asks whether the prescribed drug will immediately remove the existing clot. Which laboratory measure is routinely used to adjust warfarin?",["Troponin I","BNP","Serum calcium","INR"],3,"Warfarin dosing is routinely monitored and adjusted using the INR.","يُراقب ويُضبط علاج الوارفارين باستخدام فحص النسبة المعيارية الدولية (INR)."],
+      ["Q099",4,"Difficult","A patient beginning anticoagulation for confirmed venous thrombosis asks whether the prescribed drug will immediately remove the existing clot. A patient taking dabigatran develops life-threatening bleeding. Which specific reversal agent matches the lecture table?",["Vitamin K","Andexanet alfa","Protamine sulfate","Idarucizumab"],3,"Idarucizumab is the specific monoclonal antibody reversal agent for dabigatran.","إيداروسيزوماب هو الترياق النوعي لعكس مفعول دابيغاتران."],
+      ["Q100",4,"Easy","During anticoagulant therapy, a nurse reviews drug clearance, platelet counts and evidence of occult blood loss in a postoperative patient. Which finding may indicate gastrointestinal bleeding?",["Warm dry skin","Normal brown stool","Clear urine","Black tarry stool"],3,"Black tarry stool (melena) indicates digested blood from upper gastrointestinal bleeding.","يشير البراز الأسود القطراني إلى نزيف في الجهاز الهضمي العلوي."],
+      ["Q101",4,"Moderate","During anticoagulant therapy, a nurse reviews drug clearance, platelet counts and evidence of occult blood loss in a postoperative patient. Which assessment is particularly relevant before using renally cleared fondaparinux?",["Kidney function","Visual acuity","Hearing threshold","Ankle range of motion"],0,"Fondaparinux is cleared by the kidneys, so renal function must be assessed first.","يجب تقييم وظائف الكلى قبل استخدام فوندا بارينوكس لأنه يُطرح كلويًا."],
+      ["Q102",4,"Difficult","During anticoagulant therapy, a nurse reviews drug clearance, platelet counts and evidence of occult blood loss in a postoperative patient. A sudden platelet fall accompanies new thrombosis during heparin therapy. Which complication warrants urgent evaluation?",["Bleeding from excessive anticoagulant effect","Postoperative dilutional thrombocytopenia","Heparin-induced thrombocytopenia","Immune thrombocytopenia unrelated to thrombosis"],2,"Thrombocytopenia paired with new thrombosis during heparin therapy indicates HIT.","يشير انخفاض الصفائح المفاجئ مع جلطة جديدة أثناء الهيبارين إلى قلة الصفيحات المحدثة بالهيبارين (HIT)."],
+      ["Q103",4,"Easy","An immobile postoperative patient without acute DVT has sequential compression sleeves prescribed while awaiting safe mobilization. What complication are these sleeves intended to prevent?",["Arterial plaque rupture","Venous thrombosis","Bronchospasm","Valvular stenosis"],1,"Sequential compression devices (SCDs) prevent venous thrombosis by promoting venous return.","تمنع أكمام الضغط المتتابع تكون الخثرات الوريدية."],
+      ["Q104",4,"Moderate","An immobile postoperative patient without acute DVT has sequential compression sleeves prescribed while awaiting safe mobilization. Which inflation sequence promotes venous return?",["Abdomen toward chest","Neck toward wrist","Ankle toward thigh","Thigh toward ankle"],2,"SCDs inflate distally to proximally (ankle toward thigh) to push blood back toward the heart.","تنتفخ الأكمام من الكاحل نحو الفخذ لدفع الدم نحو القلب."],
+      ["Q105",4,"Difficult","An immobile postoperative patient without acute DVT has sequential compression sleeves prescribed while awaiting safe mobilization. How do periodic walking and active ankle movements complement this intervention?",["Restore incompetent valves by reducing wall thickness","Enhance arterial flow mainly by lowering systemic resistance","Activate the calf-muscle pump","Improve oncotic pressure by shifting albumin into vessels"],2,"Active ankle movements and walking activate the calf-muscle pump, enhancing venous return.","ينشط المشي وحركة الكاحل مضخة عضلة الربلة لتحسين العود الوريدي."],
+      ["Q106",4,"Easy","Several months after deep venous thrombosis, a patient develops ankle swelling and brown skin discoloration that worsen after prolonged standing. Which disorder best explains these chronic changes?",["Acute coronary occlusion","Chronic venous insufficiency","Arterial embolism","Isolated asthma"],1,"Chronic ankle edema and brown hemosiderin staining after DVT indicate chronic venous insufficiency.","يشير تورم الكاحل المزمن والتصبغ البني بعد الجلطة إلى القصور الوريدي المزمن."],
+      ["Q107",4,"Moderate","Several months after deep venous thrombosis, a patient develops ankle swelling and brown skin discoloration that worsen after prolonged standing. Which mechanism is represented by downward flow across an incompetent leg valve?",["Venous reflux","Ventricular ejection","Normal antegrade return","Arterial stenosis"],0,"Backward/downward flow through incompetent venous valves is venous reflux.","التدفق العكسي للدم عبر صمام وريدي غير كفء يُسمى الارتجاع الوريدي."],
+      ["Q108",4,"Difficult","Several months after deep venous thrombosis, a patient develops ankle swelling and brown skin discoloration that worsen after prolonged standing. Why can periodic elevation relieve the swelling?",["It increases arterial perfusion by increasing hydrostatic pressure","It treats edema primarily by increasing plasma oncotic pressure","It reduces dependent venous pressure","It relieves edema by promoting local thrombolysis"],2,"Leg elevation lowers hydrostatic/dependent venous pressure, allowing fluid to drain.","يخفض رفع الساق الضغط الوريدي الاعتمادي مما يخفف الوذمة."],
+      ["Q109",4,"Easy","A wound assessment compares a shallow, draining ankle ulcer surrounded by brown skin with a painful distal toe lesion on a cool foot. Which lesion is more consistent with venous disease?",["Dry distal toe lesion","Neither can be vascular","Both are clearly arterial","Shallow draining ankle ulcer"],3,"Venous ulcers are typically shallow, draining, located near the medial malleolus with brownish skin.","تكون القرحة الوريدية سطحية ورطبة قرب الكاحل ومصحوبة بتصبغ بني."],
+      ["Q110",4,"Moderate","A wound assessment compares a shallow, draining ankle ulcer surrounded by brown skin with a painful distal toe lesion on a cool foot. Which additional finding favors arterial insufficiency in the second foot?",["Brown gaiter pigmentation","Large superficial exudative wound","Dependent ankle edema alone","Weak pedal pulses"],3,"Weak or absent pedal pulses on a cool foot indicate arterial insufficiency.","يشير ضعف نبض القدم في قدم باردة إلى قصور شرياني."],
+      ["Q111",4,"Difficult","A wound assessment compares a shallow, draining ankle ulcer surrounded by brown skin with a painful distal toe lesion on a cool foot. Why assess ABI before applying strong compression to the ankle wound?",["To estimate the severity of venous reflux","To identify the depth of the wound infection","To determine whether deep venous valves are competent","Coexisting arterial compromise may make compression unsafe"],3,"Compression therapy can cause severe ischemia if significant arterial disease coexists.","يُفحص مؤشر ABI للتأكد من عدم وجود قصور شرياني قد يجعل الضغط خطيرًا."],
+      ["Q112",4,"Easy","A patient with a chronic leg ulcer has increasing tenderness and spreading redness. The nurse reassesses healing, mobility and nutritional intake. Which complication should be assessed with spreading skin redness?",["Claudication alone","Cellulitis","Orthopnea","Aortic stenosis"],1,"Spreading erythema and tenderness around a chronic ulcer suggest cellulitis.","يشير الاحمرار المنتشر والألم المتزايد حول القرحة إلى التهاب النسيج الخلوي."],
+      ["Q113",4,"Moderate","A patient with a chronic leg ulcer has increasing tenderness and spreading redness. The nurse reassesses healing, mobility and nutritional intake. Which routine skin-care approach protects tissue surrounding the wound?",["Repeated abrasive rubbing","Scalding water","Vigorous scrubbing","Gentle neutral cleanser and lukewarm water"],3,"Gentle cleansing with neutral soap and lukewarm water protects fragile surrounding skin.","ينبغي تنظيف الجلد المحيط بلطف باستخدام منظف متعادل وماء فاتر."],
+      ["Q114",4,"Difficult","A patient with a chronic leg ulcer has increasing tenderness and spreading redness. The nurse reassesses healing, mobility and nutritional intake. Pain limits prescribed activity and food intake is poor. Which plan addresses two barriers to recovery?",["Address mobility only after the ulcer has fully closed","Delay nutrition review until pain-free mobility returns","Prioritize dressing changes without modifying mobility or intake","Coordinate analgesia before activity and assess nutrition"],3,"Giving analgesia before activity and addressing nutrition remove key barriers to wound healing.","إعطاء المسكنات قبل النشاط وتقييم التغذية يعالجان عائقين رئيسيين للشفاء."],
+      ["Q115",4,"Easy","A standing patient has tortuous superficial veins and aching late in the day. Duplex assessment is requested before a possible vein procedure. Which abnormality produces varicose veins?",["Incompetent venous valves","Aortic dissection","Bronchial narrowing","Ventricular septal rupture"],0,"Incompetent venous valves allow blood to pool, causing dilated, tortuous varicose veins.","تؤدي عدم كفاءة الصمامات الوريدية إلى تجمع الدم وتكون الدوالي."],
+      ["Q116",4,"Moderate","A standing patient has tortuous superficial veins and aching late in the day. Duplex assessment is requested before a possible vein procedure. What can a standing duplex examination localize?",["Intracranial pressure","Areas of alveolar collapse","Coronary plaque composition","Sites of valvular reflux"],3,"Standing duplex ultrasound precisely maps sites of venous valvular reflux.","يحدد فحص الدوبلكس أثناء الوقوف مواقع ارتجاع الصمامات بدقة."],
+      ["Q117",4,"Difficult","A standing patient has tortuous superficial veins and aching late in the day. Duplex assessment is requested before a possible vein procedure. Why confirm deep venous patency before stripping a superficial vein?",["Deep veins must provide adequate return afterward","Deep patency establishes the location of superficial reflux","Deep patency predicts the likelihood of incisional pain","Deep patency measures arterial reserve under compression"],0,"Deep veins must be open to carry all venous return after a superficial vein is removed.","يجب التأكد من سالكية الأوردة العميقة لتولي العود الوريدي بعد إزالة الوريد السطحي."],
+      ["Q118",4,"Moderate","A nurse discusses outpatient procedures and follow-up with a patient seeking treatment for symptomatic superficial varicosities. Which procedure closes the vein using localized heat?",["Balloon embolectomy","Endovenous laser ablation","Sclerotherapy by injection","Open bypass grafting"],1,"Endovenous laser ablation uses localized thermal energy to close a refluxing vein.","يغلق الاستئصال بالليزر داخل الوريد الوريد المصاب باستخدام الحرارة الموضعية."],
+      ["Q119",4,"Moderate","A nurse discusses outpatient procedures and follow-up with a patient seeking treatment for symptomatic superficial varicosities. How does a sclerosant produce closure of a small treated vein?",["Immediate reconstruction of valves","Mechanical extraction by balloon","Insertion of a permanent stent","Localized inflammation followed by fibrosis"],3,"Sclerosants irritate the vessel lining, causing localized inflammation and eventual fibrosis/closure.","يسبب المصلب التهابًا موضعيًا يتبعه تليف وانغلاق الوريد."],
+      ["Q120",4,"Moderate","A nurse discusses outpatient procedures and follow-up with a patient seeking treatment for symptomatic superficial varicosities. After stripping, which symptom merits assessment for possible saphenous nerve irritation?",["Improved walking tolerance","New pins and needles along the leg","Reduced heaviness","Resolution of evening edema"],1,"New paresthesia (pins and needles) along the leg suggests possible saphenous nerve irritation.","يشير الوخز والتنميل الجديد في الساق إلى احتمال تهيج العصب الصافن."],
+
+      // ---------------- UNIT 5: HYPERTENSION (Q121–Q150) ----------------
+      ["Q121",5,"Easy","A patient has higher blood pressure despite unchanged cardiac output. The nurse traces possible changes along the pressure-determinants diagram. Which two quantities determine arterial pressure in the simplified model?",["Respiratory rate and saturation","Pulse and temperature","Body weight and height","Cardiac output and peripheral resistance"],3,"Blood pressure = Cardiac Output × Systemic Vascular (Peripheral) Resistance.","ضغط الدم = النتاج القلبي × المقاومة الوعائية المحيطية."],
+      ["Q122",5,"Moderate","A patient has higher blood pressure despite unchanged cardiac output. The nurse traces possible changes along the pressure-determinants diagram. Which change best explains the rise when cardiac output is unchanged?",["Reduced arteriolar resistance","Reduced circulating volume alone","Increased peripheral resistance","Reduced stroke volume alone"],2,"If cardiac output is unchanged, higher BP results from increased peripheral resistance.","عند ثبات النتاج القلبي، يرتفع الضغط بسبب زيادة المقاومة المحيطية."],
+      ["Q123",5,"Difficult","A patient has higher blood pressure despite unchanged cardiac output. The nurse traces possible changes along the pressure-determinants diagram. In a different patient with sodium retention, which pathway can increase pressure before resistance changes?",["Volume expansion lowers preload and resistance","Reduced venous return activates a higher resting output","Volume expansion raises cardiac output","Increased sodium excretion raises stroke volume"],2,"Sodium and water retention expand blood volume, initially raising cardiac output and BP.","يؤدي احتباس الصوديوم والماء إلى زيادة حجم الدم ورفع النتاج القلبي أولًا."],
+      ["Q124",5,"Easy","Repeated, properly obtained pressures average 128/84 mmHg in an adult. Use the lecture's 2017 ACC/AHA classification for this question. Which value represents diastolic pressure?",["128 mmHg","84 mmHg","44 mmHg","212 mmHg"],1,"In 128/84 mmHg, the lower number (84 mmHg) is the diastolic blood pressure.","في القراءة 128/84 ملم زئبق، يمثل الرقم السفلي (84) الضغط الانبساطي."],
+      ["Q125",5,"Moderate","Repeated, properly obtained pressures average 128/84 mmHg in an adult. Use the lecture's 2017 ACC/AHA classification for this question. Which category applies to these averaged readings?",["Stage 2 hypertension","Normal pressure","Stage 1 hypertension","Elevated pressure only"],2,"Under 2017 ACC/AHA guidelines, diastolic BP of 80–89 mmHg classifies as Stage 1 hypertension.","وفق إرشادات 2017، الضغط الانبساطي 80–89 يصنف كارتفاع ضغط دم من المرحلة الأولى."],
+      ["Q126",5,"Difficult","Repeated, properly obtained pressures average 128/84 mmHg in an adult. Use the lecture's 2017 ACC/AHA classification for this question. Why does the systolic value alone give the wrong category here?",["Diastolic values determine stage only above 90 mmHg","Mean systolic and diastolic categories should be averaged","Systolic category takes precedence below age 65","The higher category of either component governs"],3,"When systolic and diastolic fall into different categories, the higher category always determines the stage.","تُعتمد الفئة الأعلى بين الضغط الانقباضي والانبساطي لتحديد التصنيف."],
+      ["Q127",5,"Easy","An adult feels well despite years of elevated blood pressure. Routine review includes renal tests, an eye examination and cardiac assessment. Which term describes hypertension without an identifiable secondary cause?",["Drug-induced hypertension","Endocrine hypertension","Renovascular hypertension","Primary hypertension"],3,"Primary (essential) hypertension has no single identifiable secondary cause.","ارتفاع الضغط الأولي (الأساسي) هو الذي لا يوجد له سبب ثانوي محدد."],
+      ["Q128",5,"Moderate","An adult feels well despite years of elevated blood pressure. Routine review includes renal tests, an eye examination and cardiac assessment. Which pair most directly assesses renal involvement?",["Creatinine and urine protein","Troponin and ECG","Bilirubin and lipase","Peak flow and FEV1"],0,"Serum creatinine and urine protein directly assess kidney damage from hypertension.","يقيم الكرياتينين وبروتين البول تأثر الكلى بارتفاع الضغط مباشرة."],
+      ["Q129",5,"Difficult","An adult feels well despite years of elevated blood pressure. Routine review includes renal tests, an eye examination and cardiac assessment. Retinal hemorrhages and left ventricular hypertrophy are found. What best links these findings?",["Chronic pressure damages small vessels and raises cardiac afterload","Primary retinal disease raises left ventricular preload","Low cardiac output explains both findings through vasodilation","Renal protein loss causes both findings through edema"],0,"Chronic high BP damages small retinal vessels and forces the LV to hypertrophy against high afterload.","يؤدي ارتفاع الضغط المزمن إلى تلف الأوعية الدقيقة وزيادة العبء على البطين الأيسر."],
+      ["Q130",5,"Easy","A clinic patient rushed upstairs, drank coffee and had a single high reading measured with the arm unsupported below heart level. Where should the arm be supported for repeat measurement?",["At ankle level","Above the head","At heart level","Hanging freely"],2,"Supporting the arm at heart level ensures an accurate blood pressure reading.","يجب إسناد الذراع بمستوى القلب لضمان دقة قياس الضغط."],
+      ["Q131",5,"Moderate","A clinic patient rushed upstairs, drank coffee and had a single high reading measured with the arm unsupported below heart level. Which preparation most improves the repeat measurement?",["Cross legs tightly","Quiet seated rest with back and feet supported","Repeat immediately after climbing stairs","Measure during conversation"],1,"Resting quietly seated with back and feet flat improves measurement accuracy.","الجلوس بهدوء مع إسناد الظهر والقدمين يحسن دقة قراءة الضغط."],
+      ["Q132",5,"Difficult","A clinic patient rushed upstairs, drank coffee and had a single high reading measured with the arm unsupported below heart level. Repeated clinic values exceed properly measured home values. Which approach best distinguishes a white-coat effect?",["Serial clinic pressures immediately following activity","Orthostatic measurements at a single clinic visit","Ambulatory blood pressure monitoring","Single supine pressure after an overnight fast"],2,"Ambulatory blood pressure monitoring (ABPM) reliably detects white-coat hypertension.","يساعد القياس المتنقل لضغط الدم (ABPM) في تمييز متلازمة المعطف الأبيض."],
+      ["Q133",5,"Easy","A patient planning meals for blood pressure control reviews a pattern emphasizing vegetables, fruit, whole grains and low-fat dairy. Which dietary pattern is described?",["DASH","High-sodium diet","Clear liquid diet","Ketogenic induction"],0,"The DASH diet emphasizes fruits, vegetables, whole grains, and low-fat dairy.","يركز النظام الغذائي DASH على الخضار والفواكه والحبوب الكاملة والألبان قليلة الدسم."],
+      ["Q134",5,"Moderate","A patient planning meals for blood pressure control reviews a pattern emphasizing vegetables, fruit, whole grains and low-fat dairy. Which substitution best reduces sodium while retaining vegetables?",["Salted pickles instead of fresh cucumber","Processed cheese instead of fresh fruit","Fresh vegetables instead of salted canned vegetables","Instant broth instead of water"],2,"Fresh vegetables dramatically reduce sodium compared with salted canned versions.","تقلل الخضار الطازجة الصوديوم بشكل ملحوظ مقارنة بالمعلبات المملحة."],
+      ["Q135",5,"Difficult","A patient planning meals for blood pressure control reviews a pattern emphasizing vegetables, fruit, whole grains and low-fat dairy. According to the lecture table, an average systolic reduction of about 1 mmHg per kilogram is expected with weight loss. What is the estimate for 5 kg?",["About 2 mmHg","About 5 mmHg","About 10 mmHg","About 15 mmHg"],1,"At ~1 mmHg systolic drop per 1 kg lost, a 5 kg loss estimates about 5 mmHg reduction.","بمعدل 1 ملم زئبق لكل كغم، فإن فقدان 5 كغم يخفض الضغط بنحو 5 ملم زئبق."],
+      ["Q136",5,"Easy","A patient starts a thiazide-type diuretic for hypertension. The team plans to review blood pressure, electrolytes and postural symptoms. Which effect helps lower pressure early in treatment?",["Increased heart rate","Increased vascular resistance","Increased sodium retention","Reduced circulating volume"],3,"Thiazides initially lower BP by promoting sodium/water loss and reducing circulating volume.","تخفض الثيازيدات الضغط مبدئيًا بتقليل حجم الدم الدوراني."],
+      ["Q137",5,"Moderate","A patient starts a thiazide-type diuretic for hypertension. The team plans to review blood pressure, electrolytes and postural symptoms. Which laboratory change should be monitored during thiazide treatment?",["Low hemoglobin as the intended effect","Low serum potassium","Low serum lipase","Elevated troponin as the usual effect"],1,"Thiazide diuretics can cause potassium depletion, so serum potassium must be monitored.","يجب مراقبة مستوى البوتاسيوم في الدم أثناء استخدام مدرات الثيازيد."],
+      ["Q138",5,"Difficult","A patient starts a thiazide-type diuretic for hypertension. The team plans to review blood pressure, electrolytes and postural symptoms. Pressure remains above target on three appropriate drug classes including a diuretic. What should be assessed before labeling true resistance?",["Medication class count without confirming use","Adherence and out-of-office BP","Serum potassium alone without reviewing the regimen","Office BP without reviewing cuff technique"],1,"Before diagnosing resistant HTN, verify medication adherence and out-of-office BP.","قبل تشخيص الضغط المقاوم يجب التأكد من الالتزام بالدواء وقياس الضغط خارج العيادة."],
+      ["Q139",5,"Easy","A nurse reviews prescriptions for hypertension in a patient with albuminuria and kidney disease, using the comorbidity comparison table. Which drug class blocks angiotensin-converting enzyme?",["ACE inhibitors","Thiazide diuretics","Calcium channel blockers","Beta blockers"],0,"ACE inhibitors directly block the angiotensin-converting enzyme.","تعمل مثبطات ACE على تثبيط الإنزيم المحول للأنجيوتنسين."],
+      ["Q140",5,"Moderate","A nurse reviews prescriptions for hypertension in a patient with albuminuria and kidney disease, using the comorbidity comparison table. Which class may be considered instead when an ACE inhibitor causes persistent dry cough?",["Loop diuretics solely for cough","Angiotensin receptor blockers","Direct thrombin inhibitors","Another ACE inhibitor plus the first"],1,"ARBs provide similar benefits without causing bradykinin-mediated dry cough.","تُستخدم حاصرات مستقبلات الأنجيوتنسين (ARB) كبديل عند حدوث سعال جاف."],
+      ["Q141",5,"Difficult","A nurse reviews prescriptions for hypertension in a patient with albuminuria and kidney disease, using the comorbidity comparison table. Which prescription most clearly warrants clarification because of dual renin–angiotensin blockade?",["ACE inhibitor plus ARB","ARB plus thiazide","Thiazide plus amlodipine","ACE inhibitor plus amlodipine"],0,"Combining an ACE inhibitor with an ARB causes harmful dual RAAS blockade and is not recommended.","يُمنع الجمع بين مثبط ACE وARB لتجنب تثبيط نظام الرينين المزدوج."],
+      ["Q142",5,"Easy","An older patient feels lightheaded after standing and has stopped taking blood pressure medication on days without headaches. Which change can contribute to systolic hypertension with aging?",["Reduced pulse transmission alone","Increased arterial elasticity","Arterial stiffening","A larger venous valve opening"],2,"Age-related arterial stiffening elevates systolic blood pressure.","يسهم تصلب الشرايين مع التقدم في العمر في ارتفاع الضغط الانقباضي."],
+      ["Q143",5,"Moderate","An older patient feels lightheaded after standing and has stopped taking blood pressure medication on days without headaches. Which focused assessment best evaluates the lightheadedness?",["Ankle skin pigmentation","Sputum color","Blood pressure with position change","Breath-holding time"],2,"Orthostatic BP (lying/sitting to standing) assesses postural lightheadedness.","قياس الضغط مع تغيير الوضعية يقيّم الدوار الانتصابي."],
+      ["Q144",5,"Difficult","An older patient feels lightheaded after standing and has stopped taking blood pressure medication on days without headaches. Which teaching addresses the reason for missed doses?",["Control depends on the plan, not the presence of headache","Use headache frequency to decide whether to restart treatment","Treat only the days with elevated symptoms","Change medication timing before evaluating positional symptoms"],0,"Hypertension is usually asymptomatic; medication must follow the prescribed schedule, not headaches.","ارتفاع الضغط غالبًا صامت؛ ويجب الالتزام بالعلاج بغض النظر عن الصداع."],
+      ["Q145",5,"Easy","Two patients have blood pressure of 198/122 mmHg. One develops confusion and acute pulmonary edema; the other has no acute organ injury. Which finding distinguishes a hypertensive emergency?",["Age above sixty","Systolic pressure alone","New target-organ injury","History of medication use"],2,"New or worsening target-organ injury defines a hypertensive emergency.","وجود إصابة حادة في الأعضاء المستهدفة هو ما يميز طوارئ ارتفاع الضغط."],
+      ["Q146",5,"Moderate","Two patients have blood pressure of 198/122 mmHg. One develops confusion and acute pulmonary edema; the other has no acute organ injury. Which assessment most directly detects a new neurologic complication?",["Level of consciousness and focal deficits","Skin turgor","Ankle girth","Waist circumference"],0,"Assessing consciousness and focal deficits detects hypertensive encephalopathy or stroke.","يكشف تقييم الوعي والعجز البؤري عن المضاعفات العصبية."],
+      ["Q147",5,"Difficult","Two patients have blood pressure of 198/122 mmHg. One develops confusion and acute pulmonary edema; the other has no acute organ injury. Why is a controlled reduction generally used rather than immediate normalization in most emergencies?",["Normalization should wait for resolution of all symptoms","Rapid falls mainly impair venous valve function","Gradual lowering prevents rebound by increasing fluid retention","Abrupt falls can impair organ perfusion"],3,"Dropping BP too rapidly risks cerebral, cardiac, or renal hypoperfusion.","قد يؤدي الخفض السريع والمفاجئ للضغط إلى نقص تروية الأعضاء الحيوية."],
+      ["Q148",5,"Moderate","A follow-up visit evaluates whether a patient's long-term hypertension plan improves both measured control and self-management at home. Which home record gives the most useful trend?",["Only the highest yearly value","Number of clinic visits alone","Headaches without readings","Dated readings using consistent technique"],3,"Dated home BP readings taken with consistent technique reveal true trends.","توفر القراءات المنزلية المؤرخة بطريقة صحيحة أفضل متابعة للضغط."],
+      ["Q149",5,"Moderate","A follow-up visit evaluates whether a patient's long-term hypertension plan improves both measured control and self-management at home. Which outcome best reflects the purpose of long-term treatment?",["Elimination of every BP fluctuation","Avoidance of all physical activity","Reduced risk of target-organ injury","Short-term symptom suppression alone"],2,"The primary goal of long-term BP control is reducing target-organ damage.","الهدف الأساسي من العلاج طويل الأمد هو تقليل خطر تلف الأعضاء المستهدفة."],
+      ["Q150",5,"Moderate","A follow-up visit evaluates whether a patient's long-term hypertension plan improves both measured control and self-management at home. Which finding suggests a barrier that calls for a revised care plan?",["Patient attends planned follow-up","Patient cannot afford regular refills","Patient chooses lower-sodium food","Patient records resting BP accurately"],1,"Financial inability to afford refills is a major adherence barrier requiring plan adjustment.","عدم قدرة المريض على شراء الدواء عائق رئيسي يتطلب تعديل خطة الرعاية."],
+
+      // ---------------- UNIT 6: RESPIRATORY INFECTIONS (Q151–Q180) ----------------
+      ["Q151",6,"Easy","A patient with breathlessness undergoes testing to distinguish problems moving air through the airways from problems transferring oxygen across the alveolar membrane. Which term refers to movement of air into and out of the lungs?",["Perfusion","Filtration","Diffusion","Ventilation"],3,"Ventilation refers to the mechanical movement of air into and out of the lungs.","التهوية (Ventilation) هي حركة الهواء الميكانيكية إلى داخل الرئتين وخارجهما."],
+      ["Q152",6,"Moderate","A patient with breathlessness undergoes testing to distinguish problems moving air through the airways from problems transferring oxygen across the alveolar membrane. Which test directly reports arterial oxygen and carbon dioxide pressures?",["Peak expiratory flow","Sputum culture","Arterial blood gas","Pulse oximetry alone"],2,"An arterial blood gas (ABG) directly measures PaO2 and PaCO2.","يُظهر فحص غازات الدم الشرياني (ABG) ضغط الأكسجين وثاني أكسيد الكربون مباشرة."],
+      ["Q153",6,"Difficult","A patient with breathlessness undergoes testing to distinguish problems moving air through the airways from problems transferring oxygen across the alveolar membrane. Which assessment best distinguishes impaired airflow from isolated low arterial oxygen saturation?",["Pulmonary function testing","A venous hemoglobin measurement","An arterial oxygen tension alone","Resting pulse oximetry on room air"],0,"Pulmonary function testing (PFT/spirometry) directly evaluates airflow obstruction.","تميز اختبارات وظائف الرئة (PFT) ضعف تدفق الهواء بوضوح."],
+      ["Q154",6,"Easy","After an upper respiratory infection, a patient develops a dry irritating cough, sternal soreness and later more noticeable bronchial secretions. Which site is primarily inflamed in acute tracheobronchitis?",["Pulmonary artery","Tracheal and bronchial mucosa","Ventricular myocardium","Pleural space"],1,"Acute tracheobronchitis inflames the tracheal and bronchial mucosa.","يصيب التهاب الرغامى والقصبات الحاد الغشاء المخاطي للرغامى والقصبات."],
+      ["Q155",6,"Moderate","After an upper respiratory infection, a patient develops a dry irritating cough, sternal soreness and later more noticeable bronchial secretions. Which supportive measure can help mobilize secretions when fluids are not restricted?",["Prolonged supine positioning","Strict fluid avoidance","Complete cough suppression at all times","Adequate hydration with effective coughing"],3,"Adequate hydration thins mucus, making effective coughing easier.","يساعد الترطيب الكافي مع السعال الفعال على تحريك وإخراج الإفرازات."],
+      ["Q156",6,"Difficult","After an upper respiratory infection, a patient develops a dry irritating cough, sternal soreness and later more noticeable bronchial secretions. Why should the team avoid selecting an antibiotic solely because the patient coughs?",["A new wheeze specifically indicates bacterial superinfection","Viral illness is common; clinical and microbiologic findings guide treatment","Purulence alone reliably identifies pneumococcus","Duration of cough is sufficient to identify bacterial species"],1,"Most acute bronchitis is viral; antibiotics should be guided by clinical and microbiologic evidence.","معظم الحالات فيروسية ويجب أن يعتمد اختيار المضاد الحيوي على الأدلة السريرية والمخبرية."],
+      ["Q157",6,"Easy","A bronchoscope is advanced into the tracheobronchial tree after persistent localized obstruction prevents a portion of the lung from expanding. Which structure can be directly inspected with this instrument?",["Left ventricular cavity","Bronchial lumen","Pleural lymph nodes from inside","Pulmonary capillary lumen"],1,"A bronchoscope enables direct visual inspection of the bronchial lumen.","يتيح منظار القصبات الرؤية المباشرة للمعة القصبات الهوائية."],
+      ["Q158",6,"Moderate","A bronchoscope is advanced into the tracheobronchial tree after persistent localized obstruction prevents a portion of the lung from expanding. Which use is primarily diagnostic?",["Removing a mucus plug","Obtaining a tissue specimen","Extracting a foreign body","Clearing retained secretions"],1,"Obtaining a tissue biopsy/specimen is a primary diagnostic use of bronchoscopy.","أخذ عينة نسيجية (خزعة) هو استخدام تشخيصي أساسي لتنظير القصبات."],
+      ["Q159",6,"Difficult","A bronchoscope is advanced into the tracheobronchial tree after persistent localized obstruction prevents a portion of the lung from expanding. Which use is therapeutic when retained secretions obstruct a postoperative bronchus?",["Remove obstructing secretions","Biopsy a suspicious mucosal lesion","Collect a lavage specimen to identify an organism","Map the extent of an endobronchial mass"],0,"Removing obstructing secretions/mucus plugs is a therapeutic use of bronchoscopy.","إزالة الإفرازات المسدّة هو استخدام علاجي لتنظير القصبات."],
+      ["Q160",6,"Easy","Imaging shows air spaces in one lobe filled with inflammatory exudate while neighboring lobes remain aerated. Auscultation reveals increased vocal resonance. Which distribution does this description represent?",["Diffuse pleural fluid","Isolated tracheitis","Lobar consolidation","Patchy bronchopneumonia"],2,"Uniform exudate filling a single lobe is lobar consolidation.","امتلاء فص رئوي كامل بالنضح الالتهابي يُسمى التصلب الفصي (Lobar consolidation)."],
+      ["Q161",6,"Moderate","Imaging shows air spaces in one lobe filled with inflammatory exudate while neighboring lobes remain aerated. Auscultation reveals increased vocal resonance. How does the exudate affect gas exchange?",["Reduces aeration and impairs diffusion","Only affects upper airway resistance","Increases normal alveolar ventilation","Increases functional air space"],0,"Alveolar exudate displaces air, reducing aeration and impairing gas diffusion.","يقلل النضح الالتهابي التهوية ويعيق انتشار الغازات."],
+      ["Q162",6,"Difficult","Imaging shows air spaces in one lobe filled with inflammatory exudate while neighboring lobes remain aerated. Auscultation reveals increased vocal resonance. Why may spoken sounds transmit unusually clearly over the affected lobe?",["Dense consolidated tissue conducts sound better than air-filled tissue","Pleural air increases conduction between lung and chest wall","Fluid confined to the pleural space intensifies direct vocal conduction","Hyperinflated alveoli transmit sound with less attenuation"],0,"Solid/dense consolidated lung tissue conducts sound waves better than aerated lung.","تنقل الأنسجة المتصلبة الكثيفة الصوت بشكل أفضل من الأنسجة المليئة بالهواء."],
+      ["Q163",6,"Easy","Chest imaging shows several scattered inflammatory patches centered on bronchioles rather than uniform involvement of a whole lobe. Which pattern best fits this distribution?",["Isolated pleural effusion","Uncomplicated pneumothorax","Single lobar consolidation","Bronchopneumonia"],3,"Scattered patchy infiltrates around bronchioles define bronchopneumonia.","تشير البقع الالتهابية المتناثرة حول القصيبات إلى ذات الرئة القصبية."],
+      ["Q164",6,"Moderate","Chest imaging shows several scattered inflammatory patches centered on bronchioles rather than uniform involvement of a whole lobe. Which symptom should prompt assessment of oxygenation as the illness worsens?",["Stable chronic hoarseness","New tachypnea with cyanosis","Isolated nasal itching","Mild throat dryness"],1,"New tachypnea and cyanosis indicate worsening respiratory distress and hypoxemia.","يشير تسرع التنفس الجديد مع الزرقة إلى نقص الأكسجة ويستدعي التقييم الفوري."],
+      ["Q165",6,"Difficult","Chest imaging shows several scattered inflammatory patches centered on bronchioles rather than uniform involvement of a whole lobe. Why should imaging findings be combined with culture and clinical assessment when selecting treatment?",["A unilateral pattern identifies aspiration as the primary cause","Lobar involvement identifies pneumococcus without further testing","Patchy distribution distinguishes viral from bacterial pathogens","Distribution alone does not identify the causative organism"],3,"Radiographic pattern alone cannot reliably identify the specific causative pathogen.","لا يحدد نمط الصورة الشعاعية وحده المسبب الجرثومي بدقة."],
+      ["Q166",6,"Easy","A patient admitted for elective surgery had no respiratory infection on arrival and develops new pneumonia on the fourth hospital day without intubation. Which classification best matches this case?",["Community-acquired pneumonia","Aspiration solely by timing","Hospital-acquired pneumonia","Ventilator-associated pneumonia"],2,"Pneumonia developing ≥48 hours after admission without intubation is hospital-acquired pneumonia (HAP).","تُعد ذات الرئة التي تظهر بعد 48 ساعة من الدخول دون تنبيب مكتسبة من المستشفى (HAP)."],
+      ["Q167",6,"Moderate","A patient admitted for elective surgery had no respiratory infection on arrival and develops new pneumonia on the fourth hospital day without intubation. Which change would support a ventilator-associated classification instead?",["Remote history of ventilation","One nebulizer treatment","Use of nasal oxygen for one hour","Onset after at least 48 hours of invasive ventilation"],3,"VAP is defined as pneumonia developing ≥48 hours after invasive mechanical ventilation.","تُصنف كذات رئة مرتبطة بالمنفسة عند حدوثها بعد 48 ساعة من التهوية الغازية."],
+      ["Q168",6,"Difficult","A patient admitted for elective surgery had no respiratory infection on arrival and develops new pneumonia on the fourth hospital day without intubation. Why does the infection-free admission history matter in this classification?",["It separates aspiration from respiratory droplet transmission","It distinguishes gram-positive from gram-negative infection","It identifies whether the patient needs ventilatory support","It helps distinguish new hospital infection from disease present on entry"],3,"Confirming no infection on arrival proves the pneumonia was hospital-acquired, not pre-existing.","يُثبت خلو المريض من العدوى عند الدخول أن الإصابة مكتسبة داخل المستشفى."],
+      ["Q169",6,"Easy","A clinical discussion compares community pneumonia in an otherwise healthy adult with progressive respiratory illness during substantial immunosuppression. Which organism is a common cause of community-acquired pneumonia?",["Clostridium tetani","Streptococcus pneumoniae","Plasmodium vivax","Hepatitis A virus"],1,"Streptococcus pneumoniae is the most common bacterial cause of community-acquired pneumonia.","تُعد المكورات الرئوية السبب البكتيري الأشيع لذات الرئة المكتسبة من المجتمع."],
+      ["Q170",6,"Moderate","A clinical discussion compares community pneumonia in an otherwise healthy adult with progressive respiratory illness during substantial immunosuppression. Which treatment history raises concern for opportunistic pulmonary infection?",["Prolonged immunosuppressive therapy","Occasional antacid use","Topical emollient use","Short-course oral iron"],0,"Prolonged immunosuppressive therapy markedly increases risk of opportunistic infections.","يزيد العلاج المثبط للمناعة المطول من خطر العدوى الانتهازية."],
+      ["Q171",6,"Difficult","A clinical discussion compares community pneumonia in an otherwise healthy adult with progressive respiratory illness during substantial immunosuppression. Which organism deserves particular consideration with progressive dyspnea, fever and dry cough in marked cellular immunodeficiency?",["Pneumocystis jirovecii","Streptococcus pneumoniae","Mycoplasma pneumoniae","Haemophilus influenzae"],0,"Pneumocystis jirovecii pneumonia (PJP) classically affects patients with severe cellular immunodeficiency.","تُعد المتكيسة الرئوية الجيروفيتية مسببًا مهمًا لدى ناقصي المناعة الخلوية الشديدة."],
+      ["Q172",6,"Easy","A sedated patient with reduced protective airway reflexes has a witnessed episode of gastric material entering the lower respiratory tract. Which mechanism is directly observed?",["Pleural air leak","Aspiration","Pulmonary embolization","Venous reflux"],1,"Gastric contents entering the lower respiratory tract is aspiration.","دخول محتويات المعدة إلى المجرى التنفسي السفلي يُسمى الاستنشاق (Aspiration)."],
+      ["Q173",6,"Moderate","A sedated patient with reduced protective airway reflexes has a witnessed episode of gastric material entering the lower respiratory tract. Why does sedation increase this risk?",["It makes gastric contents sterile","It improves swallowing coordination","It can blunt cough and airway protection","It increases normal glottic closure"],2,"Sedation suppresses the cough and gag reflexes that protect the airway.","يُضعف التهدئة منعكس السعال وحماية المجرى التنفسي."],
+      ["Q174",6,"Difficult","A sedated patient with reduced protective airway reflexes has a witnessed episode of gastric material entering the lower respiratory tract. Why can lung injury follow aspiration even before bacterial infection is demonstrated?",["Gastric entry produces primarily a pleural-space reaction","Gastric acid can cause chemical inflammation","Injury is explained principally by reduced pulmonary perfusion","The event causes bronchospasm without alveolar inflammation"],1,"Gastric acid directly injures lung tissue, causing severe chemical pneumonitis.","يسبب حمض المعدة التهابًا كيميائيًا حادًا في أنسجة الرئة."],
+      ["Q175",6,"Easy","A hospitalized patient treated for pneumonia is being reassessed for clinical stability, oxygen needs and the possibility of oral antibiotic therapy. Which finding specifically supports oxygen therapy?",["Documented hypoxemia","Productive cough alone","Isolated fever","Mild headache"],0,"Supplemental oxygen is specifically indicated for documented hypoxemia.","يُعطى الأكسجين التكميلي تحديدًا عند توثيق نقص الأكسجة."],
+      ["Q176",6,"Moderate","A hospitalized patient treated for pneumonia is being reassessed for clinical stability, oxygen needs and the possibility of oral antibiotic therapy. Which finding supports an IV-to-oral switch when antibiotics are still indicated?",["Persistent vomiting","Inability to swallow safely","Stable circulation and reliable oral intake","Worsening shock"],2,"Hemodynamic stability and safe oral intake allow switching from IV to oral antibiotics.","يسمح الاستقرار الدوري والقدرة على البلع بالتحويل من المضاد الوريدي إلى الفموي."],
+      ["Q177",6,"Difficult","A hospitalized patient treated for pneumonia is being reassessed for clinical stability, oxygen needs and the possibility of oral antibiotic therapy. Despite initial treatment, confusion, hypotension and worsening tachypnea develop. Which complication needs urgent assessment?",["Localized pleural irritation without organ dysfunction","Sepsis with organ dysfunction","Uncomplicated medication intolerance","Isolated dehydration without systemic infection"],1,"Confusion, hypotension, and tachypnea signal possible sepsis with organ dysfunction.","يشير التخليط وهبوط الضغط وتسرع التنفس إلى احتمال الإنتان مع خلل الأعضاء."],
+      ["Q178",6,"Moderate","A postoperative patient with pneumonia has thick secretions, a painful ineffective cough and limited tolerance for activity during morning care. Which nursing diagnosis most directly addresses retained secretions?",["Chronic venous insufficiency","Disturbed body image","Ineffective airway clearance","Impaired urinary elimination"],2,"Retained thick secretions with an ineffective cough define ineffective airway clearance.","الإفرازات السميكة المحتبسة مع سعال غير فعال تمثل عدم فعالية تنظيف المجرى التنفسي."],
+      ["Q179",6,"Moderate","A postoperative patient with pneumonia has thick secretions, a painful ineffective cough and limited tolerance for activity during morning care. Which action targets airway clearance while accounting for postoperative pain?",["Support the incision during coached coughing","Avoid coughing until discharge","Maintain a flat position after all meals","Restrict oral fluids regardless of status"],0,"Splinting/supporting the incision reduces pain during effective coached coughing.","إسناد الجرح أثناء السعال الموجه يخفف الألم ويساعد على تنظيف المجرى التنفسي."],
+      ["Q180",6,"Moderate","A postoperative patient with pneumonia has thick secretions, a painful ineffective cough and limited tolerance for activity during morning care. Which outcome best demonstrates that the airway-clearance intervention helped?",["More effective expectoration and improved breath sounds","Reduced skin redness at the incision","Longer sleep without assessment of breathing","Higher appetite without respiratory change"],0,"Effective expectoration and clearer breath sounds prove successful airway clearance.","يؤكد تحسن إخراج البلغم ووضوح أصوات التنفس نجاح التدخل العلاجي."]
+    ];
+
+    const QUESTION_BANK = RAW_BANK.map(item => ({
+      id: item[0],
+      unit: item[1],
+      unitName: UNIT_NAMES[item[1]],
+      difficulty: item[2],
+      text: item[3],
+      options: item[4],
+      answerIdx: item[5],
+      feedbackEn: item[6],
+      feedbackAr: item[7]
+    }));
+
+    // =========================================================================
+    // STATE VARIABLES
+    // =========================================================================
+    const TOTAL_TIME_SECONDS = 45 * 60; // 45:00
+    let examQuestions = []; // 36 selected & option-shuffled questions
+    let currentIndex = 0;
+    let userAnswers = {};   // { index: selectedOptionIdx }
+    let flaggedSet = new Set();
+    let studentName = "";
+    let studentId = "";
+    let timerInterval = null;
+    let secondsRemaining = TOTAL_TIME_SECONDS;
+    let isArabicFeedback = false;
+
+    // =========================================================================
+    // HELPER: FISHER-YATES SHUFFLE
+    // =========================================================================
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // =========================================================================
+    // BALANCED 36-QUESTION SELECTION:
+    // 6 per unit (2 Easy, 2 Moderate, 2 Difficult per unit => 12E/12M/12D total)
+    // =========================================================================
+    function buildBalancedExam() {
+      const selected = [];
+      for (let u = 1; u <= 6; u++) {
+        const unitQs = QUESTION_BANK.filter(q => q.unit === u);
+        const easy = shuffle(unitQs.filter(q => q.difficulty === "Easy")).slice(0, 2);
+        const mod  = shuffle(unitQs.filter(q => q.difficulty === "Moderate")).slice(0, 2);
+        const diff = shuffle(unitQs.filter(q => q.difficulty === "Difficult")).slice(0, 2);
+        selected.push(...easy, ...mod, ...diff);
+      }
+
+      // Shuffle final order of the 36 questions & shuffle each question's 4 choices
+      return shuffle(selected).map(q => {
+        const correctText = q.options[q.answerIdx];
+        const shuffledOptions = shuffle(q.options);
+        const newAnswerIdx = shuffledOptions.indexOf(correctText);
+        return {
+          ...q,
+          shuffledOptions,
+          correctIdx: newAnswerIdx,
+          correctText
+        };
+      });
+    }
+
+    // =========================================================================
+    // DOM REFERENCES
+    // =========================================================================
+    const loginScreen   = document.getElementById("login-screen");
+    const examScreen    = document.getElementById("exam-screen");
+    const resultsScreen = document.getElementById("results-screen");
+
+    const loginForm     = document.getElementById("login-form");
+    const nameInput     = document.getElementById("student-name");
+    const idInput       = document.getElementById("university-id");
+    const loginError    = document.getElementById("login-error");
+
+    const hdrName       = document.getElementById("hdr-student-name");
+    const hdrId         = document.getElementById("hdr-student-id");
+    const timerBox      = document.getElementById("timer-box");
+    const timerDisplay  = document.getElementById("timer-display");
+
+    const qCounter      = document.getElementById("q-counter");
+    const qUnitTag      = document.getElementById("q-unit-tag");
+    const qDiffBadge    = document.getElementById("q-diff-badge");
+    const qFlagInd      = document.getElementById("q-flag-indicator");
+    const qText         = document.getElementById("q-text");
+    const optionsBox    = document.getElementById("options-container");
+
+    const prevBtn       = document.getElementById("prev-btn");
+    const nextBtn       = document.getElementById("next-btn");
+    const flagBtn       = document.getElementById("flag-btn");
+    const flagBtnLabel  = document.getElementById("flag-btn-label");
+    const finishBtn     = document.getElementById("finish-btn");
+
+    const navGrid       = document.getElementById("navigator-grid");
+    const navAnsCount   = document.getElementById("nav-answered-count");
+    const navFlagCount  = document.getElementById("nav-flagged-count");
+
+    const submitModal      = document.getElementById("submit-modal");
+    const modalSummary     = document.getElementById("modal-summary");
+    const modalCancelBtn   = document.getElementById("modal-cancel-btn");
+    const modalConfirmBtn  = document.getElementById("modal-confirm-btn");
+
+    const toggleLangBtn = document.getElementById("toggle-lang-btn");
+    const retakeBtn     = document.getElementById("retake-btn");
+
+    // =========================================================================
+    // LOGIN HANDLER
+    // =========================================================================
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = nameInput.value.trim();
+      const id = idInput.value.trim();
+      if (!name || !id) {
+        loginError.classList.remove("hidden");
+        return;
+      }
+      loginError.classList.add("hidden");
+      studentName = name;
+      studentId = id;
+      startExam();
+    });
+
+    // =========================================================================
+    // START / RESET EXAM
+    // =========================================================================
+    function startExam() {
+      examQuestions = buildBalancedExam();
+      currentIndex = 0;
+      userAnswers = {};
+      flaggedSet = new Set();
+      secondsRemaining = TOTAL_TIME_SECONDS;
+      isArabicFeedback = false;
+
+      hdrName.textContent = studentName;
+      hdrId.textContent = studentId;
+
+      loginScreen.classList.add("hidden");
+      resultsScreen.classList.add("hidden");
+      examScreen.classList.remove("hidden");
+
+      updateTimerUI();
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        secondsRemaining--;
+        updateTimerUI();
+        if (secondsRemaining <= 0) {
+          clearInterval(timerInterval);
+          submitExam();
+        }
+      }, 1000);
+
+      renderQuestion();
+      renderNavigator();
+    }
+
+    function updateTimerUI() {
+      const mins = Math.floor(Math.max(0, secondsRemaining) / 60);
+      const secs = Math.max(0, secondsRemaining) % 60;
+      timerDisplay.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+
+      if (secondsRemaining < 300) {
+        timerBox.classList.remove("bg-white", "text-[#002D62]", "border-blue-200");
+        timerBox.classList.add("bg-red-600", "text-white", "border-red-300", "animate-pulse");
+      } else {
+        timerBox.classList.add("bg-white", "text-[#002D62]", "border-blue-200");
+        timerBox.classList.remove("bg-red-600", "text-white", "border-red-300", "animate-pulse");
+      }
+    }
+
+    // =========================================================================
+    // RENDER CURRENT QUESTION
+    // =========================================================================
+    function renderQuestion() {
+      const q = examQuestions[currentIndex];
+      const letters = ["A", "B", "C", "D"];
+
+      qCounter.textContent = `Question ${currentIndex + 1} of 36`;
+      qUnitTag.textContent = `Unit ${q.unit}: ${q.unitName}`;
+      qDiffBadge.textContent = q.difficulty;
+
+      qDiffBadge.className = "text-xs font-semibold px-2.5 py-1 rounded-full border";
+      if (q.difficulty === "Easy") {
+        qDiffBadge.classList.add("bg-emerald-50", "text-emerald-700", "border-emerald-200");
+      } else if (q.difficulty === "Moderate") {
+        qDiffBadge.classList.add("bg-amber-50", "text-amber-700", "border-amber-200");
+      } else {
+        qDiffBadge.classList.add("bg-rose-50", "text-rose-700", "border-rose-200");
+      }
+
+      const isFlagged = flaggedSet.has(currentIndex);
+      if (isFlagged) {
+        qFlagInd.classList.remove("hidden");
+        qFlagInd.classList.add("flex");
+        flagBtnLabel.textContent = "Unflag Question";
+        flagBtn.className = "px-4 py-2 rounded-lg border font-semibold text-sm flex items-center gap-1.5 transition cursor-pointer bg-amber-500 border-amber-600 text-white hover:bg-amber-600";
+      } else {
+        qFlagInd.classList.add("hidden");
+        qFlagInd.classList.remove("flex");
+        flagBtnLabel.textContent = "Flag Question";
+        flagBtn.className = "px-4 py-2 rounded-lg border font-semibold text-sm flex items-center gap-1.5 transition cursor-pointer bg-white border-amber-400 text-amber-800 hover:bg-amber-50";
+      }
+
+      qText.textContent = q.text;
+      optionsBox.innerHTML = "";
+
+      q.shuffledOptions.forEach((optText, idx) => {
+        const isSelected = userAnswers[currentIndex] === idx;
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = `option-card w-full text-left flex items-start gap-3.5 p-4 rounded-xl border border-slate-300 bg-white cursor-pointer ${isSelected ? "selected" : ""}`;
+        card.innerHTML = `
+          <span class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 ${isSelected ? "border-[#004A99] bg-[#004A99] text-white" : "border-slate-400 text-slate-600"} text-xs font-bold">
+            ${letters[idx]}
+          </span>
+          <span class="exam-opt-text text-slate-800 font-medium">${optText}</span>
+        `;
+        card.addEventListener("click", () => {
+          userAnswers[currentIndex] = idx;
+          renderQuestion();
+          renderNavigator();
+        });
+        optionsBox.appendChild(card);
+      });
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === examQuestions.length - 1;
+      nextBtn.classList.toggle("opacity-40", currentIndex === examQuestions.length - 1);
+      nextBtn.classList.toggle("cursor-not-allowed", currentIndex === examQuestions.length - 1);
+    }
+
+    // =========================================================================
+    // RENDER RIGHT-SIDE 6x6 QUESTION NAVIGATOR
+    // =========================================================================
+    function renderNavigator() {
+      navGrid.innerHTML = "";
+      let answeredCount = 0;
+
+      for (let i = 0; i < 36; i++) {
+        const isAnswered = userAnswers[i] !== undefined;
+        const isFlagged = flaggedSet.has(i);
+        const isCurrent = i === currentIndex;
+
+        if (isAnswered) answeredCount++;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        let stateClass = "unanswered";
+        if (isAnswered) {
+          stateClass = "answered";
+        } else if (isFlagged) {
+          stateClass = "flagged-unanswered";
+        }
+
+        btn.className = `nav-btn h-10 rounded-lg text-xs font-bold flex items-center justify-center cursor-pointer ${stateClass} ${isCurrent ? "current" : ""}`;
+        btn.textContent = i + 1;
+
+        if (isFlagged) {
+          const dot = document.createElement("span");
+          dot.className = "flag-dot";
+          btn.appendChild(dot);
+        }
+
+        btn.addEventListener("click", () => {
+          currentIndex = i;
+          renderQuestion();
+          renderNavigator();
+        });
+        navGrid.appendChild(btn);
+      }
+
+      navAnsCount.textContent = answeredCount;
+      navFlagCount.textContent = flaggedSet.size;
+    }
+
+    // =========================================================================
+    // NAVIGATION & FLAG BUTTONS
+    // =========================================================================
+    prevBtn.addEventListener("click", () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+        renderNavigator();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < examQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+        renderNavigator();
+      }
+    });
+
+    flagBtn.addEventListener("click", () => {
+      if (flaggedSet.has(currentIndex)) {
+        flaggedSet.delete(currentIndex);
+      } else {
+        flaggedSet.add(currentIndex);
+      }
+      renderQuestion();
+      renderNavigator();
+    });
+
+    finishBtn.addEventListener("click", () => {
+      const answeredCount = Object.keys(userAnswers).length;
+      const unansweredCount = 36 - answeredCount;
+      modalSummary.textContent = `Answered: ${answeredCount} / 36 | Unanswered: ${unansweredCount} | Flagged: ${flaggedSet.size}`;
+      submitModal.classList.remove("hidden");
+    });
+
+    modalCancelBtn.addEventListener("click", () => {
+      submitModal.classList.add("hidden");
+    });
+
+    modalConfirmBtn.addEventListener("click", () => {
+      submitModal.classList.add("hidden");
+      submitExam();
+    });
+
+    // =========================================================================
+    // SUBMIT & RESULTS SCREEN
+    // =========================================================================
+    function submitExam() {
+      clearInterval(timerInterval);
+      const elapsed = TOTAL_TIME_SECONDS - Math.max(0, secondsRemaining);
+      const eMin = Math.floor(elapsed / 60);
+      const eSec = elapsed % 60;
+
+      let correctCount = 0;
+      examQuestions.forEach((q, idx) => {
+        if (userAnswers[idx] === q.correctIdx) correctCount++;
+      });
+
+      const finalScoreOutOf25 = ((correctCount / 36) * 25).toFixed(2);
+
+      document.getElementById("res-name").textContent = studentName;
+      document.getElementById("res-id").textContent = studentId;
+      document.getElementById("res-time").textContent = `${String(eMin).padStart(2, "0")}:${String(eSec).padStart(2, "0")}`;
+      document.getElementById("res-correct").textContent = `${correctCount} / 36`;
+      document.getElementById("res-score").textContent = `${finalScoreOutOf25} / 25`;
+
+      examScreen.classList.add("hidden");
+      resultsScreen.classList.remove("hidden");
+
+      renderReviewList();
+    }
+
+    function renderReviewList() {
+      const list = document.getElementById("review-list");
+      list.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+
+      examQuestions.forEach((q, idx) => {
+        const chosenIdx = userAnswers[idx];
+        const isUnanswered = chosenIdx === undefined;
+        const isCorrect = !isUnanswered && chosenIdx === q.correctIdx;
+
+        let badgeClass = "bg-emerald-100 text-emerald-800 border-emerald-300";
+        let badgeText = "Correct";
+        if (isUnanswered) {
+          badgeClass = "bg-slate-200 text-slate-700 border-slate-300";
+          badgeText = "Unanswered";
+        } else if (!isCorrect) {
+          badgeClass = "bg-red-100 text-red-800 border-red-300";
+          badgeText = "Incorrect";
+        }
+
+        const studentAnswerText = isUnanswered
+          ? "No answer selected"
+          : `${letters[chosenIdx]}. ${q.shuffledOptions[chosenIdx]}`;
+
+        const correctAnswerText = `${letters[q.correctIdx]}. ${q.correctText}`;
+
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3";
+
+        let feedbackHtml = "";
+        if (!isCorrect) {
+          feedbackHtml = `
+            <div class="mt-2 p-3.5 rounded-lg bg-amber-50 border border-amber-200">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-900 mb-1">
+                ${isArabicFeedback ? "التغذية الراجعة" : "Clinical Feedback"}
+              </div>
+              <p class="text-sm text-slate-800 ${isArabicFeedback ? "arabic-text font-medium" : ""}">
+                ${isArabicFeedback ? q.feedbackAr : q.feedbackEn}
+              </p>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold text-[#002D62]">Question ${idx + 1}</span>
+              <span class="text-xs font-semibold px-2 py-0.5 rounded bg-blue-50 text-[#004A99] border border-blue-200">${q.id} &bull; ${q.unitName}</span>
+              <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">${q.difficulty}</span>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full border ${badgeClass}">${badgeText}</span>
+          </div>
+          <p class="exam-q-text font-semibold text-slate-900">${q.text}</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm pt-1">
+            <div class="p-3 rounded-lg ${isCorrect ? "bg-emerald-50 border border-emerald-200" : isUnanswered ? "bg-slate-50 border border-slate-200" : "bg-red-50 border border-red-200"}">
+              <div class="text-xs font-bold text-slate-500 uppercase">Your Answer</div>
+              <div class="font-semibold ${isCorrect ? "text-emerald-800" : isUnanswered ? "text-slate-600" : "text-red-800"} mt-0.5">${studentAnswerText}</div>
+            </div>
+            <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200">
+              <div class="text-xs font-bold text-emerald-700 uppercase">Correct Answer</div>
+              <div class="font-semibold text-emerald-900 mt-0.5">${correctAnswerText}</div>
+            </div>
+          </div>
+          ${feedbackHtml}
+        `;
+        list.appendChild(card);
+      });
+
+      toggleLangBtn.textContent = isArabicFeedback
+        ? "Show Feedback in English"
+        : "Translate Feedback to Arabic";
+    }
+
+    toggleLangBtn.addEventListener("click", () => {
+      isArabicFeedback = !isArabicFeedback;
+      renderReviewList();
+    });
+
+    retakeBtn.addEventListener("click", () => {
+      startExam();
+    });
+  </script>
+</body>
+</html>
